@@ -1,0 +1,405 @@
+.search-container-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.search-container {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 500px;
+  margin-bottom: 1.5rem;
+}
+
+.input-box {
+  flex: 1;
+}
+
+.read-only-input {
+  background-color: #f5f5f5;
+  border: 1px solid #ddd;
+  padding: 8px;
+  border-radius: 4px;
+  width: 100%;
+}
+
+.required-field {
+  border: 2px solid red;
+  border-radius: 4px;
+}
+
+.basic-multi-select {
+  width: 100%;
+  color: black;
+}
+
+.select__control {
+  min-height: 38px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.select__multi-value {
+  background-color: #e6f7ff;
+  border-radius: 2px;
+}
+
+.select__multi-value__label {
+  color: #2EC4B6;
+}
+
+.select__multi-value__remove:hover {
+  background-color: #2EC4B6;
+  color: white;
+}
+
+/* Estilos para el select múltiple */
+select[multiple] {
+  height: auto;
+  min-height: 36px;
+  padding-right: 2.5rem; /* Espacio para el botón de agregar */
+}
+
+select[multiple] option {
+  padding: 4px 8px;
+}
+
+select[multiple] option:checked {
+  background-color: #e6f7ff;
+  color: #2EC4B6;
+}
+
+/* Scrollbar para el select múltiple */
+select[multiple]::-webkit-scrollbar {
+  width: 8px;
+}
+
+select[multiple]::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+select[multiple]::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+select[multiple]::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Para mantener el estilo consistente con los otros selects */
+.empleador-select {
+  width: 100%;
+  background-color: #f8f9fa;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.empleador-select:focus {
+  outline: 2px solid transparent !important;
+  outline-offset: 2px !important;
+  border-color: #139A43;
+  box-shadow: 0 0 0 3px rgba(19, 154, 67, 0.25);
+}
+
+.input-box input {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.input-box input:focus {
+  outline: 2px solid transparent !important;
+  outline-offset: 2px !important;
+  border-color: #139A43;
+  box-shadow: 0 0 0 3px rgba(19, 154, 67, 0.25);
+}
+
+.ci-input {
+  flex: 1;
+  height: 100%; 
+  padding: 0 12px;
+  border: none;
+  font-size: 14px;
+  outline: none;
+  background: transparent;
+}
+
+.ci-input:focus {
+  outline: none;
+  box-shadow: none;
+  background-color: #f8fff9;
+}
+
+.combo-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.combo-item {
+  flex: 1;
+  min-width: 220px;
+  position: relative;
+}
+
+.dropdown-new, .dropdown {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.select {
+  width: 100%;
+  padding: 0.5rem 2.5rem 0.5rem 0.8rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  background-color: #f8f9fa;
+  font-size: 0.9rem;
+  height: 36px;
+  appearance: none;
+  line-height: 1.5;
+}
+
+/* Eliminar flecha nativa de los select */
+.dropdown-new .select {
+  background-image: none;
+  padding-right: 3rem;
+}
+
+/* Botón de agregar como reemplazo de la flecha */
+.new-button {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #CBF3F0;
+  color: #0C090D;
+  border: none;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  padding: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+
+.dropdown .select {
+  padding: 0.5rem 0.8rem; 
+}
+
+.new-button:hover {
+  background: #2EC4B6;
+  color: white;
+  transform: translateY(-50%) scale(1.05);
+}
+
+.new-button > svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* Estilos para los combobox sin botón de agregar */
+.dropdown:after {
+  font-size: 0.7rem;
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #2EC4B6;
+  pointer-events: none;
+}
+
+
+.new-button > svg {
+  width: 1.5em; 
+  height: 1.5em;
+}
+
+
+.input-row {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+input[type='number'] {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.button {
+  padding: 12px 20px;
+  background-color: #2EC4B6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button:hover {
+  background-color: #24a792;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+}
+
+.button-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 2rem 0;
+  padding: 0 1rem;
+}
+
+.button-container button {
+  padding: 10px 20px;
+  background-color: #2EC4B6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  min-width: 200px;
+}
+
+.button-container button:hover {
+  background-color: #24a792;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+}
+
+/* Estilos para el input de búsqueda */
+.search-container-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.search-container {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 500px;
+  margin-bottom: 1.5rem;
+}
+
+.ci-input {
+  flex: 1;
+  height: 100%; 
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 16px;
+  background: transparent;
+  color: black; /* Texto negro al escribir */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ci-input:focus {
+  outline: 2px solid transparent !important;
+  outline-offset: 2px !important;
+  border-color: #139A43;
+  box-shadow: 0 0 0 3px rgba(19, 154, 67, 0.25);
+}
+
+/* Placeholder rojo */
+.ci-input::placeholder {
+  color: red;
+  opacity: 1; /* Para Firefox */
+}
+
+.ci-input::-ms-input-placeholder { /* Para Internet Explorer */
+  color: red;
+}
+
+.ci-input::-webkit-input-placeholder { /* Para Chrome, Safari */
+  color: red;
+}
+
+/* Estilo cuando es inválido */
+.ci-input.invalid {
+  border-color: #ff6b6b;
+}
+
+.error-message {
+  position: absolute;
+  bottom: -20px;
+  left: 0;
+  color: #ff6b6b;
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+
+/* ... (resto del CSS permanece igual) ... */
+
+/*Modal*/
+.modal-overlay-search {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content-search {
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.egresado-info {
+  margin: 15px 0;;
+}
+
+.egresado-info p {
+  margin: 8px 0;
+}
+
+@media (max-width: 768px) {
+  .combo-row {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .combo-item {
+    min-width: 100%;
+  }
+  
+  .button-container button {
+    width: 100%;
+    max-width: 300px;
+  }
+}

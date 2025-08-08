@@ -1,0 +1,102 @@
+.input-row-edit {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.input-row-edit > * {
+    flex: 1;
+}
+
+.basic-multi-select {
+  width: 100%;
+  color: black;
+}
+
+.select__control {
+  min-height: 38px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.select__multi-value {
+  background-color: #e6f7ff;
+  border-radius: 2px;
+}
+
+.select__multi-value__label {
+  color: #1890ff;
+}
+
+.select__multi-value__remove:hover {
+  background-color: #1890ff;
+  color: white;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+    input:focus, select:focus {
+    border-color: #2EC4B6;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(46, 196, 182, 0.2);
+}
+
+.dropdown-new-edit {
+  position: relative;
+  width: 100%;
+}
+
+.dropdown-new-edit .select {
+  padding-right: 40px; 
+  width: 100%;
+}
+
+.new-button-edit {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #CBF3F0;
+  color: #0C090D;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  padding: 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 5;
+}
+
+.new-button-edit:hover { 
+  background: #2EC4B6;
+  color: white;
+  transform: translateY(-50%) scale(1.05); 
+}
+
+.new-button-edit:active {
+  transform: translateY(-50%) scale(0.95); 
+}
+
+.new-button-edit:disabled {
+  background: #e0e0e0;
+  color: #a0a0a0;
+  cursor: not-allowed;
+}
+
+.new-button-edit > svg {
+  width: 1.5em;
+  height: 1.5em;
+}

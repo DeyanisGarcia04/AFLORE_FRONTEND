@@ -1,0 +1,136 @@
+.name-container {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.name-container input {
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.3s ease;
+}
+
+.name-container input:focus {
+  outline: none;
+  border-color: #2EC4B6;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.ent-container,
+.location-container {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.dropdown-Ent {
+  flex: 1;
+  position: relative;
+}
+
+.org-form-modal {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.input-group {
+  margin-bottom: 1rem;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #444;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.new-org-button {
+  position: absolute;
+  right: 10px; 
+  top: 50%;
+  transform: translateY(-50%);
+  background: #CBF3F0;
+  color: #0C090D; 
+  border: none;
+  border-radius: 50%;
+  width: 30px; 
+  height: 30px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  padding: 0; 
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); 
+}
+
+.new-org-button:hover { 
+  color: #139A43;
+  transform: translateY(-50%) scale(1.05); 
+}
+
+.new-org-button:active {
+  transform: translateY(-50%) scale(0.95); 
+}
+
+.new-org-button > svg {
+  width: 1.5em; 
+  height: 1.5em;
+}
+
+.dropdown-Ent {
+  position: relative;
+}
+
+.error-message {
+  color: #dc3545;
+  padding: 10px;
+  margin: 10px 0;
+  border: 1px solid #dc3545;
+  border-radius: 4px;
+  background-color: #f8d7da;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .entAdd-container {
+    margin: 1rem;
+    padding: 1.5rem;
+  }
+
+  .name-container,
+  .ent-container,
+  .location-container {
+    flex-direction: column;
+  }
+  
+  .button {
+    width: 100%;
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .entAdd-container h1 {
+    font-size: 1.8rem;
+  }
+  
+  .select,
+  .name-container input {
+    font-size: 0.9rem;
+  }
+}

@@ -1,0 +1,77 @@
+.add-container {
+    padding: 1rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.input-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.input-row input {
+    padding: 0.8rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    flex: 1;
+}
+
+.input-row input:focus {
+  border-color: #2EC4B6;
+  outline: none;
+}
+
+.input-row input:first-child {
+    min-width: 120px;
+}
+
+.input-row input:nth-child(2) {
+    min-width: 200px;
+}
+
+.list-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+@media (max-width: 768px) {
+    .fac-container {
+        padding: 1rem;
+    }
+    
+    .input-row {
+        flex-direction: column;
+    }
+    
+    .input-row input {
+        width: 100%;
+    }
+    
+    .fac-info {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .fac-info span {
+        width: 100% !important;
+        padding: 0.3rem 0;
+    }
+
+    .button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .fac-title {
+        font-size: 1.5rem;
+    }
+}

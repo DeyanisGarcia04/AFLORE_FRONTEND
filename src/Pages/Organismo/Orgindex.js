@@ -1,0 +1,267 @@
+import { useState, useEffect } from 'react';
+import { OrganismoAPI } from '../../API';
+import './orgstyle.css'; 
+import '../GlobalStyles/table.css';
+import '../GlobalStyles/Forms.css';
+import { CiEdit } from 'react-icons/ci';
+import { AiOutlineClose, AiOutlineDelete } from 'react-icons/ai';
+
+function Organismo() {
+    const [siglas, setSiglas] = useState('');
+    const [nombre, setNombre] = useState('');
+    const [organismoList, setOrganismoList] = useState([]);
+    const [error, setError] = useState(null);
+    const [editingOrganismo, setEditingOrganismo] = useState(null);
+    
+    // Cargar lista de organismos al montar el componente
+    useEffect(() => {
+        const cargarOrganismos = async () => {
+            try {
+                const data = await OrganismoAPI.getOrganismos();
+                setOrganismoList(data);
+            } catch (error) {
+                setError(error.message);
+                alert('Error cargando organismos: ' + error.message);
+            }
+        };
+        cargarOrganismos();
+    }, []);
+
+    // Guardar Organismo
+    const handleSave = async (e) => {
+        e.preventDefault();
+        
+        if(!siglas || !nombre) {
+            alert('Campos obligatorios');
+            return;
+        }
+
+        const newOrganismo = {
+            siglas: siglas,
+            nombre: nombre
+        };
+
+        try {
+            await OrganismoAPI.saveOrganismo(newOrganismo);
+            alert('Organismo guardado correctamente');
+
+            // Recargar lista actualizada
+            const updatedList = await OrganismoAPI.getOrganismos();
+            setOrganismoList(updatedList);
+
+            // Resetear formulario
+            setSiglas('');
+            setNombre('');
+        } catch (error) {
+            alert(`Error al guardar: ${error.message}`);
+        }
+    };
+
+    //Manejar edicion
+    const handleEdit = (organismo) => {
+        setEditingOrganismo({
+            ...organismo,
+            originalSiglas: organismo.siglas
+        });
+    }
+
+    //Actualizar organismo
+    const handleUpdate = async (e) => {
+        e.preventDefault();
+        
+        if (!editingOrganismo?.siglas?.trim() || !editingOrganismo?.nombre?.trim()) {
+            alert('Por favor complete todos los campos');
+            return;
+        }
+
+        try {
+            const updatedOrganismo = await OrganismoAPI.updateOrganismo(
+                editingOrganismo.originalSiglas,
+                {
+                    siglas: editingOrganismo.siglas,
+                    nombre: editingOrganismo.nombre
+                }
+            );
+
+            // Actualizar lista local
+            setOrganismoList(prev => 
+                prev.map(org => 
+                    org.siglas === editingOrganismo.originalSiglas ? updatedOrganismo : org
+                )
+            );
+
+            setEditingOrganismo(null);
+            alert('Organismo actualizado exitosamente');
+            
+        } catch (error) {
+            let errorMessage = 'Error al actualizar el organismo';
+            if (error.response) {
+                errorMessage += `: ${error.response.data.message || error.response.statusText}`;
+            } else if (error.request) {
+                errorMessage += ': No se recibió respuesta del servidor';
+            } else {
+                errorMessage += `: ${error.message}`;
+            }
+            
+            alert(errorMessage);
+            setEditingOrganismo(null);
+        }
+    };
+
+    //Maneja el eliminar
+    const handleDelete = async (siglas) => {
+        if (window.confirm('Estas seguro de eliminar este organismo?')){
+            try {
+                await OrganismoAPI.deleteOrganismo(siglas);
+                setOrganismoList(organismoList.filter(org => org.siglas !== siglas));
+                alert('Organismo eliminado correctamente');
+            }catch (error) {
+                console.error("Error eliminando organismo ", error);
+                alert('Error al eliminar organismo ' + error.message);
+            }
+        }
+    };
+
+    //Estructura de la pagina
+    return(
+        <div className="container">
+            <h1>Organismos</h1>
+
+            <div className="add-container">
+                <div className="input-row">
+                    <input 
+                        type="text" 
+                        placeholder="Siglas" 
+                        required 
+                        value={siglas}
+                        onChange={(e) => setSiglas(e.target.value.toUpperCase())}
+                        maxLength="10"
+                        style={{color: 'black'}}
+                        className='placeholder-red'
+                    />
+                    <input 
+                        type="text" 
+                        placeholder="Nombre" 
+                        required 
+                        value={nombre}
+                        onChange={(e) => setNombre(e.target.value)}
+                        maxLength='30'
+                        style={{color: 'black'}}
+                        className='placeholder-red'
+                    />
+                </div>
+                
+                <button 
+                    className="save-btn" 
+                    type="button"
+                    onClick={handleSave}
+                >
+                    Guardar
+                </button>
+            </div>
+
+            <div className='table-wrapper' style={{maxHeight: '55vh'}}>
+                <table className='table'>
+                    <thead>
+                        <tr>
+                            <th>Siglas</th>
+                            <th>Nombre</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {organismoList.map((organismo) => (
+                            <tr key={organismo.siglas}>
+                                <td>{organismo.siglas}</td>
+                                <td>{organismo.nombre}</td>
+                                <td>
+                                    <button 
+                                        className='edit-button'
+                                        onClick={() => handleEdit(organismo)}
+                                        aria-label="Editar organismo"
+                                    >
+                                        <CiEdit />
+                                    </button>
+                                    <button 
+                                        className='delete-button'
+                                        onClick={() => handleDelete(organismo.siglas)}
+                                        aria-label="Eliminar organismo"
+                                    >
+                                        <AiOutlineDelete />
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            {/*Modal de Edicion*/}
+            {editingOrganismo && (
+                <div className='modal-overlay'>
+                    <div className='edit-modal'>
+                        <div className='modal-header'>
+                            <h2>Editar Organismo</h2>
+                            <button
+                                className='close-btn'
+                                onClick={() => setEditingOrganismo(null)}
+                                aria-label="Cerrar modal"
+                            >
+                                <AiOutlineClose />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleUpdate}>
+                            <div className='input-row'>
+                                <input
+                                    type='text'
+                                    placeholder='Siglas'
+                                    value={editingOrganismo.siglas}
+                                    onChange={(e) => setEditingOrganismo({
+                                        ...editingOrganismo,
+                                        siglas: e.target.value.toUpperCase()
+                                    })}
+                                    maxLength='10'
+                                    style={{color: 'black'}}
+                                    className='placeholder-red'
+                                    required
+                                />
+                                <input 
+                                    type='text'
+                                    placeholder='Nombre'
+                                    value={editingOrganismo.nombre}
+                                    onChange={(e) => setEditingOrganismo({
+                                        ...editingOrganismo,
+                                        nombre: e.target.value
+                                    })}
+                                    maxLength='30'
+                                    style={{color: 'black'}}
+                                    className='placeholder-red'
+                                    required
+                                />
+                            </div>
+
+                            <div className='modal-buttons'>
+                                <button 
+                                    type='button'
+                                    className='cancel-btn'
+                                    onClick={() => setEditingOrganismo(null)}
+                                >
+                                    Cancelar
+                                </button>
+                                <button 
+                                    type='submit' 
+                                    className='save-btn'
+                                >
+                                    Guardar Cambios
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </div>
+    )
+}
+
+export default Organismo;

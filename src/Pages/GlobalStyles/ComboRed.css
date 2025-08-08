@@ -1,0 +1,79 @@
+.entidad-select__control--is-disabled .entidad-select__placeholder {
+  color: red !important;
+}
+
+.entidad-select__placeholder {
+  color: red;
+}
+
+.empleador-select option {
+  color: black !important; 
+}
+
+.empleador-select option.placeholder-option {
+  color: red !important; 
+}
+
+.year-select option {
+  color: black !important;
+}
+
+.year-select option.placeholder-option {
+  color: red !important; 
+}
+
+.facultad-select option {
+    color: black !important; 
+}
+
+.facultad-select option.placeholder-option {
+    color: red !important;
+}
+
+.rol-select option {
+    color: black !important; 
+}
+
+.rol-select option.placeholder-option {
+    color: red !important;
+}
+
+.organismo-select option {
+    color: black !important; 
+}
+
+.organismo-select option.placeholder-option {
+    color: red !important;
+}
+
+.tipEnt-select option {
+    color: black !important; 
+}
+
+.tipEnt-select option.placeholder-option {
+    color: red !important;
+}
+
+.municipio-select option {
+    color: black !important; 
+}
+
+.municipio-select option.placeholder-option {
+    color: red !important;
+}
+
+.carrera-select option {
+    color: black !important; 
+}
+
+.carrera-select option.placeholder-option {
+    color: red !important;
+}
+
+.tc-select option {
+    color: black !important; 
+}
+
+.tc-select option.placeholder-option {
+    color: red !important;
+}

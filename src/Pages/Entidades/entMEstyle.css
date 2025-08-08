@@ -1,0 +1,10 @@
+.dropdown-new {
+  position: relative;
+  flex: 1;
+  width: 100%;
+}
+
+.dropdown-new.full-width {
+  width: 100%;
+  min-width: 300px;
+}
