@@ -18,9 +18,8 @@ function LoginForm({ onLogin, onVisitorLogin }) {
     try {
       const response = await AuthAPI.login({ username, password });
       
-      // CORRECCIÓN: Usar response.user en lugar de response.usuario
       const authData = {
-        user: response.user,  // Cambiado de response.usuario a response.user
+        user: response.user,  
         token: response.token,
         roles: response.roles,
         isVisitor: false

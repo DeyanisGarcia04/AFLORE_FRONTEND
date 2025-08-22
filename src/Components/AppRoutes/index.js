@@ -1,4 +1,4 @@
-import { Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { Routes, Route, Outlet, Navigate, useNavigate } from 'react-router-dom';
 import AsignarRol from '../../Pages/AsignarRol/ARindex';
 import Organismo from '../../Pages/Organismo/Orgindex';
 import EntAdd from '../../Pages/Entidades/entAdd';
@@ -20,8 +20,8 @@ import LoginForm from '../Login/Login';
 import App from '../../App';
 import RoleRoute from './RoleRoute';
 import AuthRoute from './AuthRoutes';
-import { useState } from 'react';
-import api from '../../API/index';
+import { useCallback, useState } from 'react';
+import { AuthAPI } from '../../API/index';
 
 function AppRoutes() {
   const [auth, setAuth] = useState(() => {
@@ -35,10 +35,10 @@ function AppRoutes() {
   };
 
   const handleLogout = () => {
-    api.post('/auth/logout').catch(console.error);
+    // Esta función solo actualiza el estado en AppRoutes
+    // El logout real se maneja en App.js
     localStorage.removeItem('auth');
     setAuth(null);
-    window.location.href = '/login';
   };
 
   return (
@@ -49,7 +49,7 @@ function AppRoutes() {
       } />
       
       <Route element={<AuthRoute />}>
-        <Route path='/dashboard/*' element={<App auth={auth} onLogout={handleLogout} />} />
+        <Route path='/dashboard/*' element={<App onLogout={handleLogout} />} />
       </Route>
 
       <Route path="/" element={<WelcomePage />} />

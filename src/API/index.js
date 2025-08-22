@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:8080'; 
+export const API_BASE_URL = 'http://localhost:8080'; 
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -9,6 +9,8 @@ const api = axios.create({
   },
   withCredentials: true
 });
+
+let isRedirecting = false;
 
 api.interceptors.request.use(config => {
   const auth = JSON.parse(localStorage.getItem('auth'));
@@ -22,17 +24,27 @@ api.interceptors.request.use(config => {
   return Promise.reject(error);
 });
 
-// Manejo de errores global
 api.interceptors.response.use(response => response, error => {
-  if (error.response?.status === 403) {
-    // Forbidden - posiblemente token expirado o sin permisos
-    localStorage.removeItem('auth');
-    window.location.href = '/login';
+  // Ignorar errores durante el proceso de logout
+  if (error.config && error.config.url.includes('/auth/logout')) {
+    return Promise.reject(error);
   }
+  
+  if (error.response?.status === 401 && !isRedirecting) {
+    console.log("Interceptor detectó error 401, redirigiendo a login");
+    isRedirecting = true;
+    localStorage.removeItem('auth');
+    
+    // Redirigir a login con recarga completa para limpiar estado
+    setTimeout(() => {
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
+    }, 100);
+  }
+  
   return Promise.reject(error);
 });
-
-export default api;
 
 export const UsuarioAPI = {
   asignarRol : async (usuario) => {
@@ -609,8 +621,26 @@ export const AuthAPI = {
     } catch (error) {
       throw new Error(error.response?.data?.error || 'Error al ingresar como visitante');
     }
+  },
+
+  logout: async (token) => {
+    try {
+      console.log("[AuthAPI] Enviando solicitud de logout");
+      
+      const response = await api.post('/auth/logout', null, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      console.log("[AuthAPI] Logout exitoso:", response.data);
+      return response.data;
+    } catch (error) {
+      console.error('[AuthAPI] Error en logout:', error);
+      throw error;
+    }
   }
-};
+}
 
 export const RoleAPI = {
   getAvailableRoles: async () => {

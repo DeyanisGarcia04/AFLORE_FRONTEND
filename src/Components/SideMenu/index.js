@@ -1,6 +1,6 @@
 // src/Components/Sidebar.js
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { GoOrganization } from 'react-icons/go';
 import {MdKeyboardArrowDown} from 'react-icons/md';
 import './Sidebar.css'
@@ -14,6 +14,17 @@ import { IoBookmarkOutline } from "react-icons/io5";
 
 function SideMenu({ isVisitor, isAdmin, isSecretaria, onLogout }) {
   const [activeMenu, setActiveMenu] = useState(null);
+  const navigate = useNavigate();
+
+  const handleLogoutClick = () => {
+    if (typeof onLogout === 'function') {
+      onLogout();
+    }
+  };
+
+  const handleToggle = (title) => {
+    setActiveMenu(activeMenu === title ? null : title);
+  };
 
   const fullMenuItems = [
     { title: "Asignar Rol", icon: <FaUserPlus />, path: "/asignarRol" },
@@ -53,10 +64,10 @@ function SideMenu({ isVisitor, isAdmin, isSecretaria, onLogout }) {
       subItems: [
         { title: "Entidades con más egresados", path: "/reporte/entCantEg" },
         { title: "Egresados por año y carrera", path: "/reporte/egAñoCarr" },
-        { title: "Egresado currículum", path: "/reporte/egCur" },
+        { title: "Egresado trayectoria laboral", path: "/reporte/egCur" },
       ]
     },
-    { title: 'Cerrar Sesión', icon: <CiLogout />, action: onLogout }
+    { title: 'Cerrar Sesión', icon: <CiLogout />, action: handleLogoutClick }
   ];
 
   const SecMenuItems = [
@@ -95,10 +106,10 @@ function SideMenu({ isVisitor, isAdmin, isSecretaria, onLogout }) {
       subItems: [
         { title: "Entidades con más egresados", path: "/reporte/entCantEg" },
         { title: "Egresados por año y carrera", path: "/reporte/egAñoCarr" },
-        { title: "Egresado currículum", path: "/reporte/egCur" },
+        { title: "Egresado trayectoria laboral", path: "/reporte/egCur" },
       ]
     },
-    { title: 'Cerrar Sesión', icon: <CiLogout />, action: onLogout }
+    { title: 'Cerrar Sesión', icon: <CiLogout />, action: handleLogoutClick }
   ];
 
   const visitorMenuItems = [
@@ -108,10 +119,10 @@ function SideMenu({ isVisitor, isAdmin, isSecretaria, onLogout }) {
       subItems: [
         { title: "Entidades con más egresados", path: "/reporte/entCantEg" },
         { title: "Egresados por año y carrera", path: "/reporte/egAñoCarr" },
-        { title: "Egresado currículum", path: "/reporte/egCur" },
+        { title: "Egresado trayectoria laboral", path: "/reporte/egCur" },
       ]
     },
-    { title: 'Volver al Login', icon: <CiLogout />, action: onLogout }
+    { title: 'Cerrar sesión', icon: <CiLogout />, action: handleLogoutClick }
   ];
 
   let menuItems = [];
@@ -123,12 +134,8 @@ function SideMenu({ isVisitor, isAdmin, isSecretaria, onLogout }) {
   } else if (isSecretaria) {
     menuItems = SecMenuItems;
   } else {
-    menuItems = [{ title: 'Cerrar Sesión', icon: <CiLogout />, action: onLogout }];
+    menuItems = [{ title: 'Cerrar Sesión', icon: <CiLogout />, action: handleLogoutClick }];
   }
-
-  const handleToggle = (title) => {
-    setActiveMenu(activeMenu === title ? null : title);
-  };
 
   return (
     <div className="sidebar">
@@ -140,6 +147,8 @@ function SideMenu({ isVisitor, isAdmin, isSecretaria, onLogout }) {
                 handleToggle(item.title);
               } else if (item.action) {
                 item.action();
+              } else if (item.path) {
+                navigate(item.path);
               }
             }}
             role="button"
@@ -148,7 +157,9 @@ function SideMenu({ isVisitor, isAdmin, isSecretaria, onLogout }) {
             <span>
               {item.icon}
               {item.path ? (
-                <Link to={item.path}>{item.title}</Link>
+                <Link to={item.path} onClick={(e) => e.stopPropagation()}>
+                  {item.title}
+                </Link>
               ) : (
                 <span className="action-item">{item.title}</span>
               )}
@@ -161,7 +172,12 @@ function SideMenu({ isVisitor, isAdmin, isSecretaria, onLogout }) {
           {item.subItems && activeMenu === item.title && (
             <div className="sidebar-content">
               {item.subItems.map((subItem) => (
-                <Link key={subItem.title} to={subItem.path} className="sidebar-subitem">
+                <Link 
+                  key={subItem.title} 
+                  to={subItem.path} 
+                  className="sidebar-subitem"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   {subItem.icon}
                   {subItem.title}
                 </Link>

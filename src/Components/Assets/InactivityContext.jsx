@@ -1,5 +1,6 @@
 // InactivityContext.jsx
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { API_BASE_URL } from '../../API/index';
 
 const InactivityContext = createContext();
 
@@ -40,11 +41,40 @@ export const InactivityProvider = ({ children }) => {
     startTimers();
   };
 
-  const handleLogout = () => {
-    console.log("Cerrando sesión automáticamente");
+  const handleLogout = useCallback(() => {
+    console.log("[InactivityProvider] Ejecutando logout automático");
+    
+    const auth = JSON.parse(localStorage.getItem('auth'));
+    const token = auth?.token;
+    
+    console.log("Token encontrado:", token ? "Sí" : "No");
+    
+    if (token) {
+      console.log("Enviando solicitud a /auth/token-expired");
+      
+      // Usar fetch directamente con URL completa
+      fetch('http://localhost:8080/auth/token-expired', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include'
+      })
+      .then(response => {
+        console.log("Respuesta recibida - Estado:", response.status);
+        return response.text();
+      })
+      .then(data => console.log("Contenido de la respuesta:", data))
+      .catch(error => console.error("Error en la solicitud:", error));
+    } else {
+      console.warn("No se encontró token para enviar solicitud de token expirado");
+    }
+    
     localStorage.clear();
+    console.log("LocalStorage limpiado, redirigiendo a login");
     window.location.href = '/login';
-  };
+  }, []);
 
   const checkServerStatus = async () => {
     try {
