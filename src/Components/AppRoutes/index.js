@@ -35,8 +35,6 @@ function AppRoutes() {
   };
 
   const handleLogout = () => {
-    // Esta función solo actualiza el estado en AppRoutes
-    // El logout real se maneja en App.js
     localStorage.removeItem('auth');
     setAuth(null);
   };

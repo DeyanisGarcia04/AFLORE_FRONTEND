@@ -191,7 +191,7 @@ function EntAdd() {
                     placeholder="Nombre" 
                     value={nombreEntidad}
                     onChange={(e) => setNombreEntidad(e.target.value)}
-                    maxLength='30'
+                    maxLength='50'
                     style={{color: 'black'}}
                     className='placeholder-red'
                     required 
@@ -319,7 +319,7 @@ function EntAdd() {
                                         ...newOrganismo,
                                         nombre: e.target.value
                                     })}
-                                    maxLength='30'
+                                    maxLength='50'
                                     style={{color: 'black'}}
                                     className='placeholder-red'
                                     required

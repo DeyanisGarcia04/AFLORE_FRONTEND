@@ -242,7 +242,7 @@ function EntME() {
                                         ...editingEntidad,
                                         nombre: e.target.value
                                     })}
-                                    maxLength='30'
+                                    maxLength='50'
                                     style={{color: 'black'}}
                                     className='placeholder-red'
                                     required
@@ -351,7 +351,7 @@ function EntME() {
                                         ...newOrganismo,
                                         nombre: e.target.value
                                     })}
-                                    maxLength='30'
+                                    maxLength='50'
                                     style={{color: 'black'}}
                                     className='placeholder-red'
                                     required

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
 import { CiEdit } from "react-icons/ci";
 import { IoAddCircleOutline, IoClose } from "react-icons/io5";
-import { EgresadoAPI, EmpleadorAPI, EntidadAPI, OrganismoAPI, ULAPI } from "../../API";
+import { CatOcupAPI, EgresadoAPI, EmpleadorAPI, EntidadAPI, ExpLabAPI, NivEscAPI, OrganismoAPI, SexoAPI, TipEntAPI, ULAPI } from "../../API";
 import './ulstyle.css';
 import '../GlobalStyles/table.css';
 import '../GlobalStyles/Forms.css';
@@ -38,13 +38,14 @@ function UlAdd() {
         tipoEntidad: '',
         organismo: ''
     });
-    const tipoEntidad = [
-        {value: 'ESTATAL', label: 'ESTATAL'},
-        {value: 'COOPERATIVA', label: 'COOPERATIVA'},
-        {value: 'PRIVADA', label: 'PRIVADA'},
-        {value: 'MIXTA', label: 'MIXTA'},
-        {value: 'MYPIME', label: 'MYPIME'},
-    ];
+    
+    // Agregar estados para las opciones de los enums
+    const [sexoOptions, setSexoOptions] = useState([]);
+    const [tipoEntidadOptions, setTipoEntidadOptions] = useState([]);
+    const [expLaboralOptions, setExpLaboralOptions] = useState([]);
+    const [nivelEscolarOptions, setNivelEscolarOptions] = useState([]);
+    const [catOcupOptions, setCatOcupOptions] = useState([]);
+    
     const [showEmplForm, setShowEmplForm] = useState(false);
     const [empleadoresSeleccionados, setEmpleadoresSeleccionados] = useState([]);
     const [newEmpleador, setNewEmpleador] = useState({
@@ -72,35 +73,30 @@ function UlAdd() {
     const [editEntidadesFiltradas, setEditEntidadesFiltradas] = useState([]);
     const [editEmpleadoresFiltrados, setEditEmpleadoresFiltrados] = useState([]);
 
-    const sex = [
-        {value: 'FEMENINO', label: 'FEMENINO'},
-        {value: 'MASCULINO', label: 'MASCULINO'}
-    ];
-    const tipEnt = [
-        {value: 'ESTATAL', label: 'ESTATAL'},
-        {value: 'COOPERATIVA', label: 'COOPERATIVA'},
-        {value: 'PRIVADA', label: 'PRIVADA'},
-        {value: 'MIXTA', label: 'MIXTA'},
-        {value: 'MYPIME', label: 'MYPIME'},
-    ];
-    const exp = [
-        {value: '1-5', label: '1-5'},
-        {value: '6-10', label: '6-10'},
-        {value: '11-15', label: '11-15'},
-        {value: '16-20', label: '16-20'},
-        {value: '+20', label: '+20'}
-    ];
-    const nivEsc = [
-        {value: 'SUPERIOR', label: 'SUPERIOR'},
-        {value: 'MEDIO SUPERIOR', label: 'MEDIO SUPERIOR'},
-        {value: 'MEDIO', label: 'MEDIO'},
-        {value: 'OBRERO CALIFICADO', label: 'OBRERO CALIFICADO'},
-    ];
-    const catOcup = [
-        {value: 'CUADRO', label: 'CUADRO'},
-        {value: 'TÉCNICO', label: 'TÉCNICO'},
-        {value: 'ADMINISTRATIVO', label: 'ADMINISTRATIVO'},
-    ];
+    //Cargar enums
+    useEffect(() => {
+        const loadEnumData = async () => {
+            try {
+                const [sexoData, tipoEntidadData, expLabData, nivEscData, catOcupData] = await Promise.all([
+                    SexoAPI.getSexo(),
+                    TipEntAPI.getTipEnt(),
+                    ExpLabAPI.getExpLab(),
+                    NivEscAPI.getNivEsc(),
+                    CatOcupAPI.getCatOcup()
+                ]);
+                
+                setSexoOptions(sexoData);
+                setTipoEntidadOptions(tipoEntidadData);
+                setExpLaboralOptions(expLabData);
+                setNivelEscolarOptions(nivEscData);
+                setCatOcupOptions(catOcupData);
+            } catch (error) {
+                console.error('Error loading enum data:', error);
+            }
+        };
+
+        loadEnumData();
+    }, []);
 
     //Cargar UL del egresado
     useEffect(() => {
@@ -705,11 +701,11 @@ function UlAdd() {
                             value={selectTipoEntidad}
                             onChange={(e) => setSelectTipoEntidad(e.target.value)}
                             className="select"
-                        >
+                            >
                             <option value='' className="placeholder-option">TIPO ENTIDAD</option>
-                            {tipoEntidad.map((te) => (
+                            {tipoEntidadOptions.map((te) => (
                                 <option key={te.value} value={te.value}>
-                                    {te.label}
+                                {te.label}
                                 </option>
                             ))}
                         </select>
@@ -1067,16 +1063,13 @@ function UlAdd() {
                                         <div className="dropdown-Empl full-width">
                                             <select 
                                                 value={newEmpleador.sexo} 
-                                                onChange={(e) => setNewEmpleador({
-                                                    ...newEmpleador,
-                                                    sexo: e.target.value
-                                                })} 
+                                                onChange={(e) => setNewEmpleador({...newEmpleador, sexo: e.target.value})} 
                                                 className="select"
-                                            >
+                                                >
                                                 <option value="">SEXO</option>
-                                                {sex.map((sexo) => (
+                                                {sexoOptions.map((sexo) => (
                                                     <option key={sexo.value} value={sexo.value}>
-                                                        {sexo.label}
+                                                    {sexo.label}
                                                     </option>
                                                 ))}
                                             </select>
@@ -1084,16 +1077,13 @@ function UlAdd() {
                                         <div className="dropdown-Empl full-width">
                                             <select 
                                                 value={newEmpleador.nivelEscolar} 
-                                                onChange={(e) => setNewEmpleador({
-                                                    ...newEmpleador,
-                                                    nivelEscolar: e.target.value
-                                                })} 
+                                                onChange={(e) => setNewEmpleador({...newEmpleador, nivelEscolar: e.target.value})} 
                                                 className="select"
-                                            >
+                                                >
                                                 <option value="">NIVEL ESCOLAR</option>
-                                                {nivEsc.map((NivEsc) => (
-                                                    <option key={NivEsc.value} value={NivEsc.value}>
-                                                        {NivEsc.label}
+                                                {nivelEscolarOptions.map((nivel) => (
+                                                    <option key={nivel.value} value={nivel.value}>
+                                                    {nivel.label}
                                                     </option>
                                                 ))}
                                             </select>
@@ -1133,37 +1123,29 @@ function UlAdd() {
                                     <div className="dropdown-Empl full-width">
                                         <select 
                                             value={newEmpleador.experienciaLaboral} 
-                                            onChange={(e) => setNewEmpleador({
-                                                ...newEmpleador,
-                                                experienciaLaboral: e.target.value
-                                            })} 
+                                            onChange={(e) => setNewEmpleador({...newEmpleador, experienciaLaboral: e.target.value})} 
                                             className="select"
-                                        >
+                                            >
                                             <option value="">EXPERIENCIA LABORAL</option>
-                                            {exp.map((experiencia) => (
-                                                <option key={experiencia.value} value={experiencia.value}>
-                                                    {experiencia.label}
+                                            {expLaboralOptions.map((exp) => (
+                                                <option key={exp.value} value={exp.value}>
+                                                {exp.label}
                                                 </option>
                                             ))}
                                         </select>
                                     </div>
-                                    <div className="dropdown-Empl full-width">
-                                        <select 
-                                            value={newEmpleador.categoriaOcupacional} 
-                                            onChange={(e) => setNewEmpleador({
-                                                ...newEmpleador,
-                                                categoriaOcupacional: e.target.value
-                                            })} 
-                                            className="select"
+                                    <select 
+                                        value={newEmpleador.categoriaOcupacional} 
+                                        onChange={(e) => setNewEmpleador({...newEmpleador, categoriaOcupacional: e.target.value})} 
+                                        className="select"
                                         >
-                                            <option value="">CATEGORIA OCUPACIONAL</option>
-                                            {catOcup.map((CatOcup) => (
-                                                <option key={CatOcup.value} value={CatOcup.value}>
-                                                    {CatOcup.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
+                                        <option value="">CATEGORIA OCUPACIONAL</option>
+                                        {catOcupOptions.map((cat) => (
+                                            <option key={cat.value} value={cat.value}>
+                                            {cat.label}
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
                             </div>
                             
@@ -1236,7 +1218,7 @@ function UlAdd() {
                                         className="select"
                                     >
                                         <option value=''>TIPO ENTIDAD</option>
-                                        {tipoEntidad.map((te) => (
+                                        {tipoEntidadOptions.map((te) => (
                                             <option key={te.value} value={te.value}>
                                                 {te.label}
                                             </option>

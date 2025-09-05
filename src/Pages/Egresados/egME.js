@@ -1,5 +1,5 @@
 import { CiEdit } from "react-icons/ci";
-import { CarreraAPI, EgresadoAPI, TCAPI, UbicacionAPI } from "../../API";
+import { CarreraAPI, EgresadoAPI, SexoAPI, TCAPI, UbicacionAPI } from "../../API";
 import { AiOutlineDelete } from "react-icons/ai";
 import { IoClose } from "react-icons/io5";
 import { useEffect, useState } from "react";
@@ -32,17 +32,19 @@ function EgME() {
     const [carreras, setCarreras] = useState([]);
     const [tipoCursos, setTipoCursos] = useState([]);
     const [provincias, setProvincias] = useState([]);
+    const [sexoOptions, setSexoOptions] = useState([]); 
 
     useEffect(() => {
         const fetchData = async () => {
             try {
                 setLoading(true);
                 
-                const [carreraData, tcData, provinciaData, egresadoData] = await Promise.all([
+                const [carreraData, tcData, provinciaData, egresadoData, sexoData] = await Promise.all([
                     CarreraAPI.getCarreras(),
                     TCAPI.getTCs(),
                     UbicacionAPI.getProvincias(),
-                    EgresadoAPI.getAllEgresados()
+                    EgresadoAPI.getAllEgresados(),
+                    SexoAPI.getSexo() 
                 ]);
                 
                 setCarreras(carreraData);
@@ -50,6 +52,7 @@ function EgME() {
                 setProvincias(provinciaData);
                 setEgresados(egresadoData);
                 setFilteredEgresados([]);
+                setSexoOptions(sexoData);
             } catch (error) {
                 setError(error.message);
             } finally {
@@ -325,8 +328,11 @@ function EgME() {
                                             onChange={handleInputChange}
                                         >
                                             <option value="">SEXO</option>
-                                            <option value="FEMENINO">FEMENINO</option>
-                                            <option value="MASCULINO">MASCULINO</option>
+                                            {sexoOptions.map(sexo => (
+                                                <option key={sexo.value} value={sexo.value}>
+                                                    {sexo.label}
+                                                </option>
+                                            ))}
                                         </select>
                                     </div>
 

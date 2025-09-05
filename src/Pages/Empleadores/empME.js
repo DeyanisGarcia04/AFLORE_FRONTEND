@@ -570,7 +570,7 @@ function EmpME() {
                                         ...newOrganismo,
                                         nombre: e.target.value
                                     })}
-                                    maxLength='30'
+                                    maxLength='50'
                                     style={{color: 'black'}}
                                     className='placeholder-red'
                                     required
@@ -634,7 +634,7 @@ function EmpME() {
                                         ...newEntidad,
                                         nombre: e.target.value
                                     })}
-                                    maxLength='30'
+                                    maxLength='50'
                                     style={{color: 'black'}}
                                     className='placeholder-red'
                                     required

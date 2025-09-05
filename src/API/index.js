@@ -55,6 +55,16 @@ export const UsuarioAPI = {
       const errorMessage = error.response?.data?.error || error.message;
       throw new Error(errorMessage);
     }
+  },
+
+  getFacultadActual: async () => {
+    try {
+      const response = await api.get("/egresados/usuario/facultad-actual");
+      return response.data;
+    } catch (error) {
+      const errorMessage = error.response?.data?.error || error.message;
+      throw new Error(errorMessage);
+    }
   }
 }
 

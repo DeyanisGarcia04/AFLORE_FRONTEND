@@ -145,7 +145,7 @@ function Organismo() {
                         required 
                         value={nombre}
                         onChange={(e) => setNombre(e.target.value)}
-                        maxLength='30'
+                        maxLength='50'
                         style={{color: 'black'}}
                         className='placeholder-red'
                     />
@@ -234,7 +234,7 @@ function Organismo() {
                                         ...editingOrganismo,
                                         nombre: e.target.value
                                     })}
-                                    maxLength='30'
+                                    maxLength='50'
                                     style={{color: 'black'}}
                                     className='placeholder-red'
                                     required

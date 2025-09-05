@@ -448,7 +448,7 @@ function EmpAdd() {
                                             ...newOrganismo,
                                             nombre: e.target.value
                                         })}
-                                        maxLength='30'
+                                        maxLength='50'
                                         style={{color: 'black'}}
                                         className='placeholder-red'
                                         required
@@ -512,7 +512,7 @@ function EmpAdd() {
                                             ...newEntidad,
                                             nombre: e.target.value
                                         })}
-                                        maxLength='30'
+                                        maxLength='50'
                                         style={{color: 'black'}}
                                         className='placeholder-red'
                                         required
