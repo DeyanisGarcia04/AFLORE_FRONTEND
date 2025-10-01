@@ -48,7 +48,7 @@ function REgCur() {
     const exportPDF = () => {
         const doc = new jsPDF();
 
-        doc.setTextColor(19, 154, 67);
+        doc.setTextColor(0, 148, 74);
         doc.setFontSize(18);
         doc.text('Reporte de Ubicaciones Laborales ', 105, 15, null, null, 'center');
         doc.setFontSize(14);
@@ -72,12 +72,12 @@ function REgCur() {
             styles: {
                 fontSize: 10,
                 cellPadding: 3,
-                lineColor: [46, 196, 182],
+                lineColor: [56, 168, 54],
                 lineWidth: 0.2,
                 textColor: [0, 0, 0]
             },
             headStyles: {
-                fillColor: [19, 154, 67],
+                fillColor: [0, 148, 54],
                 textColor: 255,
                 fontStyle: 'bold',
                 fontSize: 11
@@ -88,16 +88,16 @@ function REgCur() {
             margin: {top: 40},
             didDrawPage: function (data) {
                 doc.setFontSize(10);
-                doc.setTextColor(19, 154, 67);
+                doc.setTextColor(0, 148, 54);
                 doc.text(`Página ${doc.internal.getNumberOfPages()}`, 195, doc.internal.pageSize.height - 10, null, null, 'right');
             }
         });
 
         const fecha = new Date().toLocaleDateString();
         doc.setFontSize(10);
-        doc.setTextColor(19, 154, 67);
+        doc.setTextColor(0, 148, 54);
         doc.text(`Generado el: ${fecha}`, 14, doc.internal.pageSize.height - 10);
-        doc.setTextColor(46, 196, 182);
+        doc.setTextColor(56, 168, 54);
         doc.text(`Total de ubicaciones: ${ubicaciones.length}`, 180, doc.internal.pageSize.height - 10, null, null, 'right');
 
         doc.save(`ubicaciones-laborales-${ci}.pdf`);

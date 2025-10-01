@@ -47,26 +47,42 @@ api.interceptors.response.use(response => response, error => {
 });
 
 export const UsuarioAPI = {
-  asignarRol : async (usuario) => {
-    try {
-      const response = await api.post(`/egresados/usuario/asignarRol`, usuario);
-      return response.data;
-    } catch (error) {
-      const errorMessage = error.response?.data?.error || error.message;
-      throw new Error(errorMessage);
-    }
-  },
-
   getFacultadActual: async () => {
     try {
       const response = await api.get("/egresados/usuario/facultad-actual");
       return response.data;
     } catch (error) {
-      const errorMessage = error.response?.data?.error || error.message;
+      const errorMessage = error.response?.data?.message || 
+                           error.response?.data || 
+                           error.message;
+      throw new Error(errorMessage);
+    }
+  },
+  
+  asignarRol: async (usuario) => {
+    try {
+      const response = await api.post(`/egresados/usuario/asignarRol`, usuario);
+      return response.data;
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || 
+                           error.response?.data || 
+                           error.message;
+      throw new Error(errorMessage);
+    }
+  },
+
+  getUsuarios: async () => {
+    try {
+      const response = await api.get("/egresados/usuario/listar");
+      return response.data;
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || 
+                           error.response?.data || 
+                           error.message;
       throw new Error(errorMessage);
     }
   }
-}
+};
 
 export const OrganismoAPI = {
   getOrganismos: async () => {
@@ -243,7 +259,7 @@ export const EmpleadorAPI = {
 };
 
 export const FacultadAPI = {
-  getFacultades : async () => {
+  getFacultades: async () => {
     try {
       const response = await api.get("/egresados/facultad");
       return response.data;
@@ -253,7 +269,7 @@ export const FacultadAPI = {
     }
   },
 
-  saveFacultad : async (facultad) => {
+  saveFacultad: async (facultad) => {
     try {
       const response = await api.post("/egresados/facultad/save", facultad);
       return response.data;
@@ -263,9 +279,9 @@ export const FacultadAPI = {
     }
   },
 
-  updateFacultad : async (oldSiglas, facultad) => {
+  updateFacultad: async (facultad) => {
     try {
-      const response = await api.put(`/egresados/facultad/edit/${oldSiglas}`,facultad);
+      const response = await api.put("/egresados/facultad/edit", facultad);
       return response.data;
     } catch (error) {
       const errorMessage = error.response?.data || error.message;
@@ -273,9 +289,9 @@ export const FacultadAPI = {
     }
   },
 
-  deleteFacultad : async (siglas) => {
+  deleteFacultad: async (id) => {
     try {
-      await api.delete(`/egresados/facultad/delete/${siglas}`);
+      await api.delete(`/egresados/facultad/delete/${id}`);
     } catch (error) {
       const errorMessage = error.response?.data || error.message;
       throw new Error(errorMessage);
@@ -284,9 +300,9 @@ export const FacultadAPI = {
 };
 
 export const CarreraAPI = {
-  getCarreras : async () => {
+  getCarreras: async () => {
     try {
-      const response = await api.get('/egresados/carrera');
+      const response = await api.get("/egresados/carrera");
       return response.data;
     } catch (error) {
       const errorMessage = error.response?.data || error.message;
@@ -294,29 +310,9 @@ export const CarreraAPI = {
     }
   },
 
-  getCarrerasFiltradas: async (facultadSiglas) => {
+  getCarrerasByFacultad: async (facultadId) => {
     try {
-      // Asegúrate que facultadSiglas sea una cadena válida
-      if (typeof facultadSiglas !== 'string') {
-        throw new Error("Siglas de facultad no válidas");
-      }
-      
-      // Codifica el parámetro para URL segura
-      const encodedSiglas = encodeURIComponent(facultadSiglas);
-      const response = await api.get(`egresados/carrera/by-facultad/${encodedSiglas}`);
-      return response.data;
-    } catch (error) {
-      // Manejo de errores mejorado
-      const errorMessage = error.response?.data?.message || 
-                          error.message || 
-                          "Error desconocido al obtener carreras";
-      throw new Error(errorMessage);
-    }
-  },
-
-  saveCarrera : async (carrera) => {
-    try {
-      const response = await api.post('/egresados/carrera/save', carrera);
+      const response = await api.get(`/egresados/carrera/by-facultad/${facultadId}`);
       return response.data;
     } catch (error) {
       const errorMessage = error.response?.data || error.message;
@@ -324,11 +320,9 @@ export const CarreraAPI = {
     }
   },
 
-  updateCarrera : async (oldSiglas, carrera) => {
+  saveCarrera: async (carrera) => {
     try {
-      const response = await api.put(`/egresados/carrera/edit/${oldSiglas}`,
-        carrera
-      );
+      const response = await api.post("/egresados/carrera/save", carrera);
       return response.data;
     } catch (error) {
       const errorMessage = error.response?.data || error.message;
@@ -336,18 +330,28 @@ export const CarreraAPI = {
     }
   },
 
-  deleteCarrera : async (siglas) => {
+  updateCarrera: async (id, carrera) => {
     try {
-      await api.delete(`/egresados/carrera/delete/${siglas}`);
+      const response = await api.put(`/egresados/carrera/edit/${id}`, carrera);
+      return response.data;
     } catch (error) {
       const errorMessage = error.response?.data || error.message;
       throw new Error(errorMessage);
     }
   },
+
+  deleteCarrera: async (id) => {
+    try {
+      await api.delete(`/egresados/carrera/delete/${id}`);
+    } catch (error) {
+      const errorMessage = error.response?.data || error.message;
+      throw new Error(errorMessage);
+    }
+  }
 };
 
 export const TCAPI = {
-  getTCs : async () => {
+  getTCs: async () => {
     try {
       const response = await api.get('/egresados/TC');
       return response.data;
@@ -357,7 +361,7 @@ export const TCAPI = {
     }
   },
 
-  saveTC : async (TC) => {
+  saveTC: async (TC) => {
     try {
       const response = await api.post('/egresados/TC/save', TC);
       return response.data;
@@ -367,11 +371,9 @@ export const TCAPI = {
     }
   },
 
-  updateTC : async (oldSiglas, TC) => {
+  updateTC: async (id, TC) => {
     try {
-      const response = await api.put(`/egresados/TC/edit/${oldSiglas}`,
-        TC
-      );
+      const response = await api.put(`/egresados/TC/edit/${id}`, TC);
       return response.data;
     } catch (error) {
       const errorMessage = error.response?.data || error.message;
@@ -379,9 +381,9 @@ export const TCAPI = {
     }
   },
 
-  deleteTC : async (siglas) => {
+  deleteTC: async (id) => {
     try {
-      await api.delete(`/egresados/TC/delete/${siglas}`);
+      await api.delete(`/egresados/TC/delete/${id}`);
     } catch (error) {
       const errorMessage = error.response?.data || error.message;
       throw new Error(errorMessage);
@@ -462,18 +464,6 @@ export const EgresadoAPI = {
     } catch (error) {
       const errorMessage = error.response?.data || error.message;
       throw new Error(errorMessage);
-    }
-  },
-
-  syncEgresados: async (carrera) => {
-    try {
-      const encodedCarrera = encodeURIComponent(carrera);
-      const response = await api.post(
-        `/egresados/egresado/sync/${encodedCarrera}`
-      );
-      return response.data;
-    } catch (error) {
-      throw new Error(error.response?.data || error.message);
     }
   },
 };
@@ -658,8 +648,8 @@ export const RoleAPI = {
       const response = await api.get('/egresados/roles');
       return response.data;
     } catch (error) {
-      const errorMessage = error.response?.data?.error || 
-                           error.response?.data?.message || 
+      const errorMessage = error.response?.data?.message || 
+                           error.response?.data || 
                            error.message;
       throw new Error(`Error al obtener roles: ${errorMessage}`);
     }

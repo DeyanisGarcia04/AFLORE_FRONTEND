@@ -5,14 +5,32 @@ import '../GlobalStyles/Forms.css';
 import { FacultadAPI } from '../../API';
 import { CiEdit } from 'react-icons/ci';
 import { AiOutlineClose, AiOutlineDelete } from 'react-icons/ai';
+import '../GlobalStyles/NotifStyle.css';
 
 function Facultad() {
     const [siglas, setSiglas] = useState('');
     const [nombre, setNombre] = useState('');
     const [facultadList, setFacultadList] = useState([]);
     const [editingFacultad, setEditingFacultad] = useState(null);
+    
+    // Estados para notificaciones
+    const [showNotification, setShowNotification] = useState(false);
+    const [notificationMessage, setNotificationMessage] = useState('');
+    const [notificationType, setNotificationType] = useState(''); // 'success' o 'error'
 
-    //Cargar lista de facultades al montar componente
+    // Función para mostrar notificaciones
+    const showNotificationMessage = (message, type) => {
+        setNotificationMessage(message);
+        setNotificationType(type);
+        setShowNotification(true);
+        
+        // Ocultar automáticamente después de 5 segundos
+        setTimeout(() => {
+            setShowNotification(false);
+        }, 5000);
+    };
+
+    // Cargar lista de facultades al montar componente
     useEffect(() => {
       const cargarFacultades = async () => {
         try {
@@ -20,16 +38,19 @@ function Facultad() {
            setFacultadList(data); 
         } catch (error) {
             console.error('Error detallado ',error);
-            alert('Error cargando facultades ' + error.message);
+            showNotificationMessage('Error cargando facultades: ' + error.message, 'error');
         }
       };
       cargarFacultades();
     }, []);
     
-    //Crear facultad
+    // Crear facultad
     const handleSave = async (e) => {
         e.preventDefault();
-        if(!siglas || !nombre) return;
+        if(!siglas || !nombre) {
+            showNotificationMessage('Por favor complete todos los campos', 'error');
+            return;
+        }
 
         try {
             const respuesta = await FacultadAPI.saveFacultad({
@@ -37,58 +58,42 @@ function Facultad() {
                 nombre: nombre
             });
 
-            setFacultadList([...facultadList, {siglas, nombre}]);
+            setFacultadList([...facultadList, respuesta]);
 
-            //Limpiar formulario
+            // Limpiar formulario
             setSiglas('');
             setNombre('');
 
-            alert('Facultad guardada correctamente');
+            showNotificationMessage('Facultad guardada correctamente', 'success');
         } catch (error) {
             console.error('Error guardar ', error);
-            alert(error.message);
+            showNotificationMessage('Error al guardar: ' + error.message, 'error');
         }
     }
 
-    //Manejar edicion
+    // Manejar edicion
     const handleEdit = (facultad) => {
-        setEditingFacultad({
-            ...facultad,
-            originalSiglas: facultad.siglas
-        });
+        setEditingFacultad(facultad);
     }
 
-    //Actualizar facultad
+    // Actualizar facultad
     const handleUpdate = async (e) => {
         e.preventDefault();
 
         if(!editingFacultad?.siglas || !editingFacultad?.nombre) {
-            alert('Por favor complete todos los campos');
+            showNotificationMessage('Por favor complete todos los campos', 'error');
             return;
         }
 
         try {
-            const updatedFacultad = await FacultadAPI.updateFacultad(
-                editingFacultad.originalSiglas,
-                {
-                    siglas: editingFacultad.siglas,
-                    nombre: editingFacultad.nombre
-                }
-            );
+            const updatedFacultad = await FacultadAPI.updateFacultad(editingFacultad);
 
-            if(editingFacultad.originalSiglas === updatedFacultad.siglas) {
-                setFacultadList(prev => prev.map(fac =>
-                    fac.siglas === updatedFacultad.siglas ? updatedFacultad : fac
-                ));
-            } else {
-                setFacultadList(prev => [
-                    ...prev.filter(fac => fac.siglas !== editingFacultad.originalSiglas),
-                    updatedFacultad
-                ]);
-            }
+            setFacultadList(prev => prev.map(fac =>
+                fac.id === updatedFacultad.id ? updatedFacultad : fac
+            ));
 
             setEditingFacultad(null);
-            alert('Facultad actualizada exitosamente')
+            showNotificationMessage('Facultad actualizada exitosamente', 'success');
         } catch (error) {
             let errorMessage = 'Error al actualizar la facultad';
             if (error.response) {
@@ -99,21 +104,21 @@ function Facultad() {
                 errorMessage += `: ${error.message}`;
             }
             
-            alert(errorMessage);
+            showNotificationMessage(errorMessage, 'error');
             setEditingFacultad(null);
         }
     }
 
-    //Eliminar facultad
-    const handleDelete = async (siglas) => {
-        if(window.confirm('Estas seguro de eliminar la facultad ?')) {
+    // Eliminar facultad
+    const handleDelete = async (id) => {
+        if(window.confirm('¿Estás seguro de eliminar la facultad?')) {
             try {
-                await FacultadAPI.deleteFacultad(siglas);
-                setFacultadList(facultadList.filter(fac => fac.siglas !== siglas));
-                alert('Facultad eliminada correctamente');
+                await FacultadAPI.deleteFacultad(id);
+                setFacultadList(facultadList.filter(fac => fac.id !== id));
+                showNotificationMessage('Facultad eliminada correctamente', 'success');
             } catch (error) {
                 console.error('Error eliminando facultad', error);
-                alert('Error al eliminar facultad ' + error.message);
+                showNotificationMessage('Error al eliminar facultad: ' + error.message, 'error');
             }
         }
     }
@@ -152,7 +157,7 @@ function Facultad() {
             </div>
 
             
-            <div className='table-wrapper' style={{maxHeight: '45vh'}}>
+            <div className='table-wrapper' style={{maxHeight: '35vh'}}>
                 <table className='table'>
                     <thead>
                         <tr>
@@ -163,9 +168,9 @@ function Facultad() {
                     </thead>
                     <tbody>
                         {facultadList.map((facultad) => (
-                            <tr key={facultad.siglas}>
-                                <td>{facultad.siglas}</td>{}
-                                <td>{facultad.nombre}</td>{}
+                            <tr key={facultad.id}>
+                                <td>{facultad.siglas}</td>
+                                <td>{facultad.nombre}</td>
                                 <td>
                                     <button
                                         className='edit-button'
@@ -175,7 +180,7 @@ function Facultad() {
                                     </button>
                                     <button
                                         className='delete-button'
-                                        onClick={() => handleDelete(facultad.siglas)}
+                                        onClick={() => handleDelete(facultad.id)}
                                     >
                                         <AiOutlineDelete />
                                     </button>
@@ -186,7 +191,7 @@ function Facultad() {
                 </table>
             </div>
 
-            {/*Modal de Edicion*/}
+            {/* Modal de Edicion */}
             {editingFacultad && (
                 <div className='modal-overlay'>
                     <div className='edit-modal'>
@@ -205,9 +210,9 @@ function Facultad() {
                                     type='text'
                                     placeholder='Siglas'
                                     value={editingFacultad.siglas}
-                                    onChange={(e) => setEditingFacultad ({
+                                    onChange={(e) => setEditingFacultad({
                                         ...editingFacultad,
-                                        siglas: e.target.value
+                                        siglas: e.target.value.toUpperCase()
                                     })}
                                     maxLength='10'
                                     style={{color: 'black'}}
@@ -218,7 +223,7 @@ function Facultad() {
                                     type='text'
                                     placeholder='Nombre'
                                     value={editingFacultad.nombre}
-                                    onChange={(e) => setEditingFacultad ({
+                                    onChange={(e) => setEditingFacultad({
                                         ...editingFacultad,
                                         nombre: e.target.value
                                     })}
@@ -242,6 +247,21 @@ function Facultad() {
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Notificación flotante */}
+            {showNotification && (
+                <div className={`notification ${notificationType}`}>
+                    <div className="notification-content">
+                        <span className="notification-message">{notificationMessage}</span>
+                        <button 
+                            className="notification-close"
+                            onClick={() => setShowNotification(false)}
+                        >
+                            ×
+                        </button>
                     </div>
                 </div>
             )}

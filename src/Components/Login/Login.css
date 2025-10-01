@@ -2,7 +2,7 @@
     position: relative;
     width: 420px;
     height: 450px;
-    background: rgba(203, 243, 240, 0.3);
+    background: rgba(87, 87, 87, 0.3);
     border: 2px solid rgba(203, 243, 240, .1);
     backdrop-filter: blur(30px);
     box-shadow: 0 0 10px (rgba(0, 0, 0, .2));
@@ -16,7 +16,7 @@
 }
 
 .title{
-    color: #2EC4B6;
+    color: #009440;
     font-size: 36px;
     text-align: center;
 }
@@ -42,7 +42,7 @@ form .input-box{
 }
 
 .input-box input::placeholder{
-    color: #2EC4B6;
+    color: #38A836;
     opacity: 1;
 }
 
@@ -60,10 +60,10 @@ form button{
     background: #D9D9D9;
     border: none;
     border-radius: 40px;
-    box-shadow: 0 0 10px #284B63;
+    box-shadow: 0 0 10px #009440;
     cursor: pointer;
     font-size: 16px;
-    color: #284B63;
+    color: #009440;
     font-weight: 700;
     margin-bottom: 15px;
 }

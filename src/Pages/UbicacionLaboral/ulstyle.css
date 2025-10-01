@@ -26,7 +26,7 @@
 }
 
 .required-field {
-  border: 2px solid red;
+  border: 2px solid #EF1A29;
   border-radius: 4px;
 }
 
@@ -47,11 +47,11 @@
 }
 
 .select__multi-value__label {
-  color: #2EC4B6;
+  color: #009440;
 }
 
 .select__multi-value__remove:hover {
-  background-color: #2EC4B6;
+  background-color: #009440;
   color: white;
 }
 
@@ -68,7 +68,7 @@ select[multiple] option {
 
 select[multiple] option:checked {
   background-color: #e6f7ff;
-  color: #2EC4B6;
+  color: #009440;
 }
 
 /* Scrollbar para el select múltiple */
@@ -81,12 +81,12 @@ select[multiple]::-webkit-scrollbar-track {
 }
 
 select[multiple]::-webkit-scrollbar-thumb {
-  background: #888;
+  background: #575757;
   border-radius: 4px;
 }
 
 select[multiple]::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: #575757;
 }
 
 /* Para mantener el estilo consistente con los otros selects */
@@ -102,7 +102,7 @@ select[multiple]::-webkit-scrollbar-thumb:hover {
 .empleador-select:focus {
   outline: 2px solid transparent !important;
   outline-offset: 2px !important;
-  border-color: #139A43;
+  border-color: #009440;
   box-shadow: 0 0 0 3px rgba(19, 154, 67, 0.25);
 }
 
@@ -118,8 +118,8 @@ select[multiple]::-webkit-scrollbar-thumb:hover {
 .input-box input:focus {
   outline: 2px solid transparent !important;
   outline-offset: 2px !important;
-  border-color: #139A43;
-  box-shadow: 0 0 0 3px rgba(19, 154, 67, 0.25);
+  border-color: #009440;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.25);
 }
 
 .ci-input {
@@ -184,7 +184,7 @@ select[multiple]::-webkit-scrollbar-thumb:hover {
   top: 50%;
   transform: translateY(-50%);
   background: #CBF3F0;
-  color: #0C090D;
+  color: #000;
   border: none;
   border-radius: 50%;
   width: 26px;
@@ -204,7 +204,7 @@ select[multiple]::-webkit-scrollbar-thumb:hover {
 }
 
 .new-button:hover {
-  background: #2EC4B6;
+  background: #009440;
   color: white;
   transform: translateY(-50%) scale(1.05);
 }
@@ -221,7 +221,7 @@ select[multiple]::-webkit-scrollbar-thumb:hover {
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: #2EC4B6;
+  color: #009440;
   pointer-events: none;
 }
 
@@ -247,8 +247,7 @@ input[type='number'] {
 }
 
 .button {
-  padding: 12px 20px;
-  background-color: #2EC4B6;
+  background-color: #009440;
   color: white;
   border: none;
   border-radius: 8px;
@@ -262,7 +261,7 @@ input[type='number'] {
 }
 
 .button:hover {
-  background-color: #24a792;
+  background-color: #009440;
   transform: translateY(-2px);
   box-shadow: 0 4px 6px rgba(0,0,0,0.15);
 }
@@ -277,7 +276,7 @@ input[type='number'] {
 
 .button-container button {
   padding: 10px 20px;
-  background-color: #2EC4B6;
+  background-color: #009440;
   color: white;
   border: none;
   border-radius: 8px;
@@ -289,7 +288,7 @@ input[type='number'] {
 }
 
 .button-container button:hover {
-  background-color: #24a792;
+  background-color: #009440;
   transform: translateY(-2px);
   box-shadow: 0 4px 6px rgba(0,0,0,0.15);
 }
@@ -331,35 +330,33 @@ input[type='number'] {
 
 /* Placeholder rojo */
 .ci-input::placeholder {
-  color: red;
+  color: #EF1A29;
   opacity: 1; /* Para Firefox */
 }
 
 .ci-input::-ms-input-placeholder { /* Para Internet Explorer */
-  color: red;
+  color: #EF1A29;
 }
 
 .ci-input::-webkit-input-placeholder { /* Para Chrome, Safari */
-  color: red;
+  color: #EF1A29;
 }
 
 /* Estilo cuando es inválido */
 .ci-input.invalid {
-  border-color: #ff6b6b;
+  border-color: #EF1A29;
 }
 
 .error-message {
   position: absolute;
   bottom: -20px;
   left: 0;
-  color: #ff6b6b;
+  color: #EF1A29;
   font-size: 0.8rem;
   margin-top: 4px;
 }
 
-/* ... (resto del CSS permanece igual) ... */
 
-/*Modal*/
 .modal-overlay-search {
   position: fixed;
   top: 0;

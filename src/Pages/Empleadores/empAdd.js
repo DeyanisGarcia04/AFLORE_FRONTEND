@@ -4,6 +4,7 @@ import '../GlobalStyles/Forms.css';
 import { CatOcupAPI, EmpleadorAPI, EntidadAPI, ExpLabAPI, NivEscAPI, OrganismoAPI, SexoAPI, TipEntAPI } from '../../API';
 import { IoAddCircleOutline, IoClose } from 'react-icons/io5';
 import Select from 'react-select';
+import '../GlobalStyles/NotifStyle.css';
 
 function EmpAdd() {
     const [selectSex, setSelectSex] = useState("");
@@ -42,6 +43,23 @@ function EmpAdd() {
     const [expLab, setExpLab] = useState([]);
     const [nivEsc, setNivEsc] = useState([]);
     const [catOcup, setCatOcup] = useState([]);
+    
+    // Estados para notificaciones
+    const [showNotification, setShowNotification] = useState(false);
+    const [notificationMessage, setNotificationMessage] = useState('');
+    const [notificationType, setNotificationType] = useState(''); // 'success' o 'error'
+
+    // Función para mostrar notificaciones
+    const showNotificationMessage = (message, type) => {
+        setNotificationMessage(message);
+        setNotificationType(type);
+        setShowNotification(true);
+        
+        // Ocultar automáticamente después de 5 segundos
+        setTimeout(() => {
+            setShowNotification(false);
+        }, 5000);
+    };
 
     //Cargar sexo, tipEnt, expLab, nivEsc, catOcup
     useEffect(() => {
@@ -67,7 +85,7 @@ function EmpAdd() {
             setLoading(false);
         } catch (error) {
             console.error("Error fetching data:", error);
-            setError(error.message);
+            showNotificationMessage('Error al cargar datos: ' + error.message, 'error');
             setLoading(false);
         }
       };
@@ -82,7 +100,7 @@ function EmpAdd() {
                 setOrganismos(data);
                 setLoading(false);
             } catch (error) {
-                setError(error.message);
+                showNotificationMessage('Error al cargar organismos: ' + error.message, 'error');
                 setLoading(false);
             }
         };
@@ -102,6 +120,7 @@ function EmpAdd() {
                     })));
                 } catch (error) {
                     console.error('Error cargando entidades ',error);
+                    showNotificationMessage('Error al cargar entidades: ' + error.message, 'error');
                     setEntidadesFiltradas([]);
                 } finally {
                     setLoadingEntidades(false);
@@ -118,12 +137,12 @@ function EmpAdd() {
     const handleSaveEmpleador = async (e) => {
         e.preventDefault();
         if(!ci || !nombre || selectedEntidades.length === 0) {
-            alert('Faltan campos obligatorios');
+            showNotificationMessage('Faltan campos obligatorios', 'error');
             return;
         }
 
         if (ci.length !== 11) {
-            alert('El carnet debe tener 11 dígitos');
+            showNotificationMessage('El carnet debe tener 11 dígitos', 'error');
             return;
         }
 
@@ -143,7 +162,7 @@ function EmpAdd() {
 
         try {
             await EmpleadorAPI.saveEmpleador(nuevoEmpleador);
-            alert('Empleador guardado exitosamente');
+            showNotificationMessage('Empleador guardado exitosamente', 'success');
 
             //Resetear formulario
             setCi('');
@@ -160,7 +179,7 @@ function EmpAdd() {
             setSelectProv('');
         } catch (error) {
             setErrorGuardado(error.message);
-            alert(`Error al guardar: ${error.message}`);
+            showNotificationMessage(`Error al guardar: ${error.message}`, 'error');
         }
     }
 
@@ -181,8 +200,9 @@ function EmpAdd() {
             setOrganismos(data);
             toggleOrgForm();
             setNewOrganismo({siglas: '', nombre: ''})
+            showNotificationMessage('Organismo creado correctamente', 'success');
         } catch (error) {
-            alert(`Error al guardar ${error.message}`);
+            showNotificationMessage(`Error al crear organismo: ${error.message}`, 'error');
         }
     }
 
@@ -220,8 +240,9 @@ function EmpAdd() {
             
             toggleEntidadForm();
             setNewEntidad({ siglas: '', nombre: '', tipoEntidad: '', organismo: '' });
+            showNotificationMessage('Entidad creada correctamente', 'success');
         } catch (error) {
-            alert(`Error al guardar: ${error.message}`);
+            showNotificationMessage(`Error al crear entidad: ${error.message}`, 'error');
         }
     }
 
@@ -550,6 +571,21 @@ function EmpAdd() {
                                     </button>
                                 </div>
                             </form>
+                        </div>
+                    </div>
+                )}
+
+                {/* Notificación flotante */}
+                {showNotification && (
+                    <div className={`notification ${notificationType}`}>
+                        <div className="notification-content">
+                            <span className="notification-message">{notificationMessage}</span>
+                            <button 
+                                className="notification-close"
+                                onClick={() => setShowNotification(false)}
+                            >
+                                ×
+                            </button>
                         </div>
                     </div>
                 )}

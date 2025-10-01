@@ -4,6 +4,7 @@ import './empMEstyle.css';
 import Select from 'react-select';
 import '../GlobalStyles/table.css';
 import '../GlobalStyles/Forms.css';
+import '../GlobalStyles/NotifStyle.css';
 import { AiOutlineClose, AiOutlineDelete } from "react-icons/ai";
 import { EmpleadorAPI, OrganismoAPI, EntidadAPI, TipEntAPI, SexoAPI, ExpLabAPI, NivEscAPI, CatOcupAPI } from "../../API";
 import { IoAddCircleOutline, IoClose } from 'react-icons/io5';
@@ -11,7 +12,7 @@ import { IoAddCircleOutline, IoClose } from 'react-icons/io5';
 function EmpME() {
     const [empList, setEmpList] = useState([]);
     const [editingEmpleador, setEditingEmpleador] = useState(null);
-    const [error, setError] = useState(null);
+    const [originalCI, setOriginalCI] = useState('');
     const [organismos, setOrganismos] = useState([]);
     const [selectOrg, setSelectOrg] = useState('');
     const [selectTipEnt, setSelectTipEnt] = useState('');
@@ -36,6 +37,53 @@ function EmpME() {
     const [expLab, setExpLab] = useState([]);
     const [nivEsc, setNivEsc] = useState([]);
     const [catOcup, setCatOcup] = useState([]);
+    
+    // Nuevos estados para manejar todas las entidades disponibles
+    const [todasLasEntidades, setTodasLasEntidades] = useState([]);
+    const [entidadesCargadas, setEntidadesCargadas] = useState(false);
+    
+    // Estados para notificaciones
+    const [showNotification, setShowNotification] = useState(false);
+    const [notificationMessage, setNotificationMessage] = useState('');
+    const [notificationType, setNotificationType] = useState('');
+
+    // Función para mostrar notificaciones
+    const showNotificationMessage = (message, type) => {
+        setNotificationMessage(message);
+        setNotificationType(type);
+        setShowNotification(true);
+        
+        setTimeout(() => {
+            setShowNotification(false);
+        }, 5000);
+    };
+
+    // Función para cerrar el modal y limpiar estados
+    const closeModal = () => {
+        setEditingEmpleador(null);
+        setOriginalCI('');
+        setSelectOrg('');
+        setSelectTipEnt('');
+        setSelectedEntidades([]);
+        setEntidadesFiltradas([]);
+    };
+
+    // Cargar todas las entidades disponibles
+    useEffect(() => {
+        const fetchTodasLasEntidades = async () => {
+            try {
+                // Necesitarás crear este endpoint en el backend o usar el existente
+                const data = await EntidadAPI.getTodasLasEntidades();
+                setTodasLasEntidades(data);
+                setEntidadesCargadas(true);
+            } catch (error) {
+                console.error("Error cargando todas las entidades:", error);
+                // Si no hay endpoint para todas las entidades, intentamos cargar algunas
+                setEntidadesCargadas(true);
+            }
+        };
+        fetchTodasLasEntidades();
+    }, []);
 
     //Cargar sexo, tipEnt, expLab, nivEsc, catOcup
     useEffect(() => {
@@ -61,7 +109,7 @@ function EmpME() {
             setLoading(false);
         } catch (error) {
             console.error("Error fetching data:", error);
-            setError(error.message);
+            showNotificationMessage('Error al cargar los datos: ' + error.message, 'error');
             setLoading(false);
         }
         };
@@ -75,7 +123,7 @@ function EmpME() {
                 const data = await EmpleadorAPI.getEmpleadores();
                 setEmpList(data);
             } catch (error) {
-                setError(error.message);
+                showNotificationMessage('Error al cargar empleadores: ' + error.message, 'error');
             }
         };
         fetchEmp();
@@ -89,7 +137,7 @@ function EmpME() {
                 const data = await OrganismoAPI.getOrganismos();
                 setOrganismos(data);
             } catch (error) {
-                setError(error.message);
+                showNotificationMessage('Error al cargar organismos: ' + error.message, 'error');
             } finally {
                 setLoading(false);
             }
@@ -106,59 +154,98 @@ function EmpME() {
                     const data = await EntidadAPI.getEntidadesFiltradas(selectOrg, selectTipEnt);
                     setEntidadesFiltradas(data.map(ent => ({ 
                         value: ent.siglas, 
-                        label: ent.nombre 
+                        label: ent.nombre,
+                        data: ent // Guardar el objeto completo de la entidad
                     })));
                 } catch (error) {
-                    setError(error.message);
+                    showNotificationMessage('Error al cargar entidades: ' + error.message, 'error');
                 } finally {
                     setLoadingEntidades(false);
                 }
+            } else {
+                setEntidadesFiltradas([]);
             }
         };
         fetchEntidades();
     }, [selectOrg, selectTipEnt]);
 
-    // Manejar edición
+    // Manejar edición - CORREGIDO
     const handleEdit = (emp) => {
         setEditingEmpleador(emp);
+        setOriginalCI(emp.ci);
         
-        // Si tiene entidad asociada, pre-seleccionar valores
-        if (emp.entidades) {
-            setSelectOrg(emp.entidades.organismo?.siglas || '');
-            setSelectTipEnt(emp.entidades.tipoEntidad || '');
-            //Establecer todas las entidades seleccionadas'
-            setSelectedEntidades(emp.entidades.map(e => e.siglas));
+        // Establecer las entidades seleccionadas
+        if (emp.entidades && emp.entidades.length > 0) {
+            const entidadesSiglas = emp.entidades.map(e => e.siglas);
+            setSelectedEntidades(entidadesSiglas);
+            
+            // Si hay entidades, establecer los primeros valores como referencia
+            // pero permitir al usuario cambiar estos filtros
+            const primeraEntidad = emp.entidades[0];
+            if (primeraEntidad) {
+                setSelectOrg(primeraEntidad.organismo?.siglas || '');
+                setSelectTipEnt(primeraEntidad.tipoEntidad || '');
+            }
         } else {
+            setSelectedEntidades([]);
             setSelectOrg('');
             setSelectTipEnt('');
-            setSelectedEntidades([]);
         }
     };
 
-    // Manejar actualización
+    // Función para obtener todas las opciones de entidades disponibles
+    const getOpcionesEntidades = () => {
+        // Si hay entidades filtradas, usarlas
+        if (EntidadesFiltradas.length > 0) {
+            return EntidadesFiltradas;
+        }
+        
+        // Si no hay filtros pero hay entidades cargadas, mostrar entidades que coincidan con las seleccionadas
+        if (entidadesCargadas && selectedEntidades.length > 0) {
+            return selectedEntidades.map(siglas => {
+                const entidad = todasLasEntidades.find(e => e.siglas === siglas) ||
+                               editingEmpleador?.entidades?.find(e => e.siglas === siglas);
+                return entidad ? {
+                    value: entidad.siglas,
+                    label: `${entidad.siglas} - ${entidad.nombre}`,
+                    data: entidad
+                } : null;
+            }).filter(Boolean);
+        }
+        
+        return [];
+    };
+
+    // Manejar actualización CORREGIDA
     const handleUpdate = async (e) => {
         e.preventDefault();
         try {
-            // Construir objeto actualizado
+            // Construir objeto actualizado CORRECTAMENTE
             const empleadorActualizado = {
-                ...editingEmpleador,
-                entidades: selectedEntidades.map(siglas => ({siglas}))
+                ci: editingEmpleador.ci,
+                nombre: editingEmpleador.nombre,
+                telefono: editingEmpleador.telefono ? parseInt(editingEmpleador.telefono) : 0,
+                correo: editingEmpleador.correo || null,
+                experienciaLaboral: editingEmpleador.experienciaLaboral,
+                sexo: editingEmpleador.sexo,
+                nivelEscolar: editingEmpleador.nivelEscolar,
+                categoriaOcupacional: editingEmpleador.categoriaOcupacional,
+                entidades: selectedEntidades && selectedEntidades.length > 0 
+                    ? selectedEntidades.map(siglas => ({ siglas }))
+                    : []
             };
             
-            // Enviar actualización
-            await EmpleadorAPI.updateEmpleador(
-                editingEmpleador.ci, 
-                empleadorActualizado
-            );
+            // Usar originalCI como oldCI
+            await EmpleadorAPI.updateEmpleador(originalCI, empleadorActualizado);
             
             // Actualizar lista y cerrar modal
             const data = await EmpleadorAPI.getEmpleadores();
             setEmpList(data);
-            setEditingEmpleador(null);
-            alert("Empleador actualizado correctamente");
+            closeModal();
+            showNotificationMessage("Empleador actualizado correctamente", 'success');
         } catch (error) {
             console.error('Error actualizando:', error);
-            alert(`Error: ${error.message}`);
+            showNotificationMessage('Error al actualizar: ' + error.message, 'error');
         }
     };
 
@@ -168,10 +255,10 @@ function EmpME() {
             try {
                 await EmpleadorAPI.deleteEmpleador(CI);
                 setEmpList(empList.filter(emp => emp.ci !== CI));
-                alert("Empleador eliminado correctamente");
+                showNotificationMessage("Empleador eliminado correctamente", 'success');
             } catch (error) {
                 console.error('Error eliminando empleador:', error);
-                alert(`Error al eliminar: ${error.response?.data?.message || error.message}`);
+                showNotificationMessage('Error al eliminar: ' + error.message, 'error');
             }
         }
     };
@@ -192,14 +279,20 @@ function EmpME() {
 
             setOrganismos(data);
             toggleOrgForm();
-            setNewOrganismo({siglas: '', nombre: ''})
+            setNewOrganismo({siglas: '', nombre: ''});
+            showNotificationMessage("Organismo creado correctamente", 'success');
         } catch (error) {
-            alert(`Error al guardar ${error.message}`);
+            showNotificationMessage('Error al guardar organismo: ' + error.message, 'error');
         }
     }
 
     // Función para abrir formulario de entidad con valores preseleccionados
     const toggleEntidadForm = () => {
+        if (!selectOrg || !selectTipEnt) {
+            showNotificationMessage('Debe seleccionar organismo y tipo de entidad primero', 'error');
+            return;
+        }
+        
         setNewEntidad({
             ...newEntidad,
             tipoEntidad: selectTipEnt,
@@ -219,21 +312,23 @@ function EmpME() {
                 organismo: { siglas: newEntidad.organismo }
             });
 
-            // Actualizar lista de entidades
+            // Actualizar lista de entidades filtradas
             const data = await EntidadAPI.getEntidadesFiltradas(selectOrg, selectTipEnt);
             const options = data.map(ent => ({
                 value: ent.siglas,
-                label: ent.nombre
+                label: ent.nombre,
+                data: ent
             }));
             setEntidadesFiltradas(options);
 
-            //Seleccionar automaticamente la nueva entidad
+            // Agregar la nueva entidad a las seleccionadas
             setSelectedEntidades(prev => [...prev, newEntidad.siglas]);
             
             toggleEntidadForm();
             setNewEntidad({ siglas: '', nombre: '', tipoEntidad: '', organismo: '' });
+            showNotificationMessage("Entidad creada correctamente", 'success');
         } catch (error) {
-            alert(`Error al guardar: ${error.message}`);
+            showNotificationMessage('Error al guardar entidad: ' + error.message, 'error');
         }
     }
 
@@ -262,7 +357,12 @@ function EmpME() {
                                 <td>{emp.nombre}</td>
                                 <td>{emp.telefono}</td>
                                 <td>{emp.correo}</td>
-                                <td>{emp.entidades && emp.entidades.map(ent => ent.siglas).join(', ')}</td>
+                                <td>
+                                    {emp.entidades && emp.entidades.length > 0 
+                                        ? emp.entidades.map(ent => ent.siglas).join(', ')
+                                        : 'Sin entidad'
+                                    }
+                                </td>
                                 <td>{emp.nivelEscolar}</td>
                                 <td>{emp.experienciaLaboral}</td>
                                 <td>{emp.categoriaOcupacional}</td>
@@ -294,7 +394,7 @@ function EmpME() {
                             <h2>Editar Empleador</h2>
                             <button
                                 className='close-btn'
-                                onClick={() => setEditingEmpleador(null)}
+                                onClick={closeModal}
                             >
                                 <AiOutlineClose />
                             </button>
@@ -311,10 +411,10 @@ function EmpME() {
                                                 value={editingEmpleador.ci || ''}
                                                 onChange={(e) => {
                                                     const value = e.target.value.replace(/\D/g, '').slice(0, 11);
-                                                    setEditingEmpleador({
+                                                setEditingEmpleador({
                                                         ...editingEmpleador,
                                                         ci: value
-                                                    })
+                                                    });
                                                 }}
                                                 style={{color: 'black'}}
                                                 className='placeholder-red'
@@ -360,7 +460,6 @@ function EmpME() {
                                                     correo: e.target.value
                                                 })}
                                                 maxLength='20'
-                                                required
                                             />
                                         </div>
                                         
@@ -416,7 +515,7 @@ function EmpME() {
                                                         key={organismo.siglas}
                                                         value={organismo.siglas}
                                                     >
-                                                        {organismo.siglas}
+                                                        {organismo.siglas} - {organismo.nombre}
                                                     </option>
                                                 ))}
                                             </select>
@@ -449,30 +548,54 @@ function EmpME() {
                                         <div className="dropdown-new-edit full-width" style={{position: 'relative'}}>
                                             <Select
                                                 isMulti
-                                                value={EntidadesFiltradas.filter(option =>
+                                                value={getOpcionesEntidades().filter(option =>
                                                     selectedEntidades.includes(option.value)
                                                 )}
-                                                options={EntidadesFiltradas}
+                                                options={getOpcionesEntidades()}
                                                 onChange={(selectedOptions) => {
-                                                    setSelectedEntidades(
-                                                        selectedOptions.map(option => option.value)
-                                                    );
+                                                    const nuevasSiglas = selectedOptions.map(option => option.value);
+                                                    setSelectedEntidades(nuevasSiglas);
                                                 }}
                                                 className='basic-multi-select'
                                                 classNamePrefix='select'
-                                                placeholder='ENTIDAD'
-                                                isDisabled={!selectOrg || !selectTipEnt || loadingEntidades}
+                                                placeholder='SELECCIONAR ENTIDADES'
+                                                isDisabled={loadingEntidades}
+                                                noOptionsMessage={() => "No hay entidades disponibles"}
                                             />
                                             <button
                                                 type='button'
                                                 className='new-button-edit'
                                                 onClick={toggleEntidadForm}
                                                 disabled={!selectOrg || !selectTipEnt}
+                                                title="Agregar nueva entidad"
                                             >
                                                 <IoAddCircleOutline />
                                             </button>
                                         </div>
                                     </div>
+
+                                    {/* Mostrar entidades seleccionadas actualmente */}
+                                    {selectedEntidades.length > 0 && (
+                                        <div className="entidades-seleccionadas">
+                                            <h4>Entidades seleccionadas:</h4>
+                                            {selectedEntidades.map(siglas => {
+                                                // Buscar la entidad en las entidades del empleador o en las cargadas
+                                                const entidad = editingEmpleador.entidades?.find(e => e.siglas === siglas) || 
+                                                              todasLasEntidades.find(e => e.siglas === siglas) ||
+                                                              EntidadesFiltradas.find(e => e.value === siglas)?.data;
+                                                return entidad ? (
+                                                    <div key={siglas} className="entidad-item">
+                                                        <strong>{entidad.siglas}</strong> - {entidad.nombre}
+                                                        {entidad.organismo && ` (${entidad.organismo.siglas} - ${entidad.tipoEntidad})`}
+                                                    </div>
+                                                ) : (
+                                                    <div key={siglas} className="entidad-item">
+                                                        {siglas}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
                                 </div>
                                 
                                 <div className="work-experience-container">
@@ -515,7 +638,7 @@ function EmpME() {
                                     <button
                                         type='button'
                                         className='cancel-btn'
-                                        onClick={() => setEditingEmpleador(null)}
+                                        onClick={closeModal}
                                     >
                                         Cancelar
                                     </button>
@@ -672,6 +795,21 @@ function EmpME() {
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Notificación flotante */}
+            {showNotification && (
+                <div className={`notification ${notificationType}`}>
+                    <div className="notification-content">
+                        <span className="notification-message">{notificationMessage}</span>
+                        <button 
+                            className="notification-close"
+                            onClick={() => setShowNotification(false)}
+                        >
+                            ×
+                        </button>
                     </div>
                 </div>
             )}

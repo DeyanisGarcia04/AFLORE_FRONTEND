@@ -15,7 +15,7 @@
 
 .name-container input:focus {
   outline: none;
-  border-color: #2EC4B6;
+  border-color: #009440;
   box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
 }
 
@@ -47,7 +47,7 @@
 .input-group label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #444;
+  color: #575757;
 }
 
 .input-group input {
@@ -64,7 +64,7 @@
   top: 50%;
   transform: translateY(-50%);
   background: #CBF3F0;
-  color: #0C090D; 
+  color: #000; 
   border: none;
   border-radius: 50%;
   width: 30px; 
@@ -79,7 +79,7 @@
 }
 
 .new-org-button:hover { 
-  color: #139A43;
+  color: #009440;
   transform: translateY(-50%) scale(1.05); 
 }
 
@@ -97,10 +97,10 @@
 }
 
 .error-message {
-  color: #dc3545;
+  color: #EF1A29;
   padding: 10px;
   margin: 10px 0;
-  border: 1px solid #dc3545;
+  border: 1px solid #EF1A29;
   border-radius: 4px;
   background-color: #f8d7da;
 }

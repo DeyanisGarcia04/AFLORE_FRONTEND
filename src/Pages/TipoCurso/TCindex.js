@@ -5,34 +5,50 @@ import '../GlobalStyles/Forms.css';
 import { TCAPI } from '../../API';
 import { CiEdit } from 'react-icons/ci';
 import { AiOutlineClose, AiOutlineDelete } from 'react-icons/ai';
+import '../GlobalStyles/NotifStyle.css';
 
 function TC() {
    const [siglas, setSiglas] = useState('');
    const [nombre, setNombre] = useState('');
    const [tcList, setTcList] = useState([]);
-   const [error, setError] = useState(null);
-   const [tC, setTC] = useState([]);
    const [editingTC, setEditingTC] = useState(null);
+   
+   // Estados para notificaciones
+   const [showNotification, setShowNotification] = useState(false);
+   const [notificationMessage, setNotificationMessage] = useState('');
+   const [notificationType, setNotificationType] = useState(''); // 'success' o 'error'
 
-   //Obtiene TCs
+   // Función para mostrar notificaciones
+   const showNotificationMessage = (message, type) => {
+      setNotificationMessage(message);
+      setNotificationType(type);
+      setShowNotification(true);
+      
+      // Ocultar automáticamente después de 5 segundos
+      setTimeout(() => {
+         setShowNotification(false);
+      }, 5000);
+   };
+
+   // Obtiene TCs
    useEffect(() => {
      const fetchTC = async () => {
       try {
          const data = await TCAPI.getTCs();
          setTcList(data);
       } catch (error) {
-         setError(error.message);
+         showNotificationMessage('Error cargando tipos de curso: ' + error.message, 'error');
       }
      };
      fetchTC();
    }, []);
    
-   //Guardar TC
+   // Guardar TC
    const handleSaveTC = async (e) => {
       e.preventDefault();
       
       if(!siglas || !nombre) {
-         alert('Campos obligatorios');
+         showNotificationMessage('Todos los campos son obligatorios', 'error');
          return;
       }
 
@@ -43,80 +59,70 @@ function TC() {
 
       try {
          await TCAPI.saveTC(newTC);
-         alert('Tipo de curso guardada correctamente');
+         showNotificationMessage('Tipo de curso guardado correctamente', 'success');
 
          const updatedList = await TCAPI.getTCs();
          setTcList(updatedList);
 
-         //Resetear formulario
+         // Resetear formulario
          setSiglas('');
          setNombre('');
       } catch (error) {
-         alert(`Error al guardar ${error.message}`);
+         showNotificationMessage('Error al guardar: ' + error.message, 'error');
       }
    };
 
-   //Manejar edicion 
+   // Manejar edición
    const handleEdit = (TC) => {
-      setEditingTC({
-         ...TC,
-         originalSiglas: TC.siglas
-      });
+      setEditingTC(TC);
    }
 
-   //Actualizar TC
+   // Actualizar TC
    const handleUpdate = async (e) => {
       e.preventDefault();
 
       if (!editingTC?.siglas?.trim() || !editingTC?.nombre?.trim()) {
-         alert('Por favor complete todos los campos');
+         showNotificationMessage('Por favor complete todos los campos', 'error');
          return;
       }
 
       try {
-         if (!editingTC.siglas.trim() || !editingTC.nombre.trim()) {
-            alert("Ambos campos son obligatorios");
-            return;
-         }
-
          const updatedTC = await TCAPI.updateTC(
-         editingTC.originalSiglas,
-         { siglas: editingTC.siglas, nombre: editingTC.nombre }
+            editingTC.id,
+            { siglas: editingTC.siglas, nombre: editingTC.nombre }
          );
 
          setTcList(prev => 
-         prev.map(tc => 
-            tc.siglas === editingTC.originalSiglas ? updatedTC : tc
-         )
+            prev.map(tc => tc.id === editingTC.id ? updatedTC : tc)
          );
          
          setEditingTC(null);
-         alert('Tipo de curso actualizado correctamente');
+         showNotificationMessage('Tipo de curso actualizado correctamente', 'success');
       } catch (error) {
          let errorMessage = 'Error al actualizar el tipo de curso';
-            if (error.response) {
-                errorMessage += `: ${error.response.data || error.response.statusText}`;
-            } else if (error.request) {
-                errorMessage += ': No se recibió respuesta del servidor';
-            } else {
-                errorMessage += `: ${error.message}`;
-            }
-            
-            alert(errorMessage);
-            setEditingTC(null);
+         if (error.response) {
+            errorMessage += `: ${error.response.data || error.response.statusText}`;
+         } else if (error.request) {
+            errorMessage += ': No se recibió respuesta del servidor';
+         } else {
+            errorMessage += `: ${error.message}`;
+         }
+         
+         showNotificationMessage(errorMessage, 'error');
+         setEditingTC(null);
       }
    }
 
-   //Eliminar TC
-   const handleDelete = async (siglas) => {
-      if(window.confirm('Estas seguro que desea eliminar el tipo de curso')) {
+   // Eliminar TC
+   const handleDelete = async (id) => {
+      if(window.confirm('¿Está seguro que desea eliminar el tipo de curso?')) {
          try {
-            await TCAPI.deleteTC(siglas);
-            setTcList(tcList.filter(tc => tc.siglas !== siglas));
-            alert('Tipo de curso eliminado correctamente')
+            await TCAPI.deleteTC(id);
+            setTcList(tcList.filter(tc => tc.id !== id));
+            showNotificationMessage('Tipo de curso eliminado correctamente', 'success');
          } catch (error) {
-            console.error('Error eliminando Tipo de curso',error);
-            alert('Error al eliminar el tipo de curso ' + error.message);
+            console.error('Error eliminando Tipo de curso', error);
+            showNotificationMessage('Error al eliminar el tipo de curso: ' + error.message, 'error');
          }
       }
    }
@@ -159,7 +165,7 @@ function TC() {
          </div>
 
          <h2>Lista de Tipos de Curso</h2>
-         <div className='table-wrapper' style={{maxHeight: '45vh'}}>
+         <div className='table-wrapper' style={{maxHeight: '30vh'}}>
             <table className='table'>
                <thead>
                   <tr>
@@ -170,9 +176,9 @@ function TC() {
                </thead>
                <tbody>
                   {tcList.map((tc) => (
-                     <tr key={tc.siglas}>
-                        <td>{tc.siglas}</td>{}
-                        <td>{tc.nombre}</td>{}
+                     <tr key={tc.id}>
+                        <td>{tc.siglas}</td>
+                        <td>{tc.nombre}</td>
                         <td>
                            <button
                               className='edit-button'
@@ -182,7 +188,7 @@ function TC() {
                            </button>
                            <button
                               className='delete-button'
-                              onClick={() => handleDelete(tc.siglas)}
+                              onClick={() => handleDelete(tc.id)}
                            >
                               <AiOutlineDelete />
                            </button>
@@ -193,7 +199,7 @@ function TC() {
             </table>
          </div>
 
-         {/*Formulario flotante de edicion*/}
+         {/* Formulario flotante de edición */}
          {editingTC && (
             <div className='modal-overlay'>
                <div className='edit-modal'>
@@ -253,6 +259,21 @@ function TC() {
                         </button>
                      </div>
                   </form>
+               </div>
+            </div>
+         )}
+
+         {/* Notificación flotante */}
+         {showNotification && (
+            <div className={`notification ${notificationType}`}>
+               <div className="notification-content">
+                  <span className="notification-message">{notificationMessage}</span>
+                  <button 
+                     className="notification-close"
+                     onClick={() => setShowNotification(false)}
+                  >
+                     ×
+                  </button>
                </div>
             </div>
          )}

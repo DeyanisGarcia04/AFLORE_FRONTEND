@@ -64,7 +64,7 @@ function REgAC() {
 
       const carreraNombre = carreras.find(c => c.siglas === carreraSeleccionada)?.nombre || carreraSeleccionada;
       // Títulos en color principal
-      doc.setTextColor(19, 154, 67); // #139A43
+      doc.setTextColor(0, 148, 74);
       doc.setFontSize(18);
       doc.text(`Reporte de Egresados - ${carreraNombre}`, 105, 15, null, null, 'center');
       doc.setFontSize(14);
@@ -90,12 +90,12 @@ function REgAC() {
           theme: 'grid',
           styles: {
               fontSize: 10,
-              lineColor: [46, 196, 182], // #2EC4B6
+              lineColor: [56, 168, 54], 
               lineWidth: 0.2,
               textColor: [0, 0, 0] // Texto negro
           },
           headStyles: {
-              fillColor: [19, 154, 67], // #139A43
+              fillColor: [0, 148, 74], 
               textColor: 255, // blanco
               fontStyle: 'bold'
           },
@@ -110,9 +110,9 @@ function REgAC() {
 
       const fecha = new Date().toLocaleDateString();
       doc.setFontSize(10);
-      doc.setTextColor(19, 154, 67); // #139A43
+      doc.setTextColor(0, 148, 74);
       doc.text(`Generado el: ${fecha}`, 10, doc.internal.pageSize.height - 10);
-      doc.setTextColor(46, 196, 182); // #2EC4B6
+      doc.setTextColor(56, 168, 54); 
       doc.text(`Total de egresados: ${egresados.length}`, 180, doc.internal.pageSize.height - 10, null, null, 'right');
 
       doc.save(`egresados-${carreraSeleccionada}-${year}.pdf`);

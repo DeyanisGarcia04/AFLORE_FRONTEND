@@ -9,7 +9,6 @@ import { IoAddCircleOutline, IoClose } from 'react-icons/io5';
 
 function EntME() {
     const [entList, setEntList] = useState([]);
-    const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
     const [editingEntidad, setEditingEntidad] = useState(null);
     const [organismo, setOrganismos] = useState([]);
@@ -22,6 +21,23 @@ function EntME() {
     });
     const [tipEnt, setTipEnt] = useState([]);
     
+    // Estados para notificaciones
+    const [showNotification, setShowNotification] = useState(false);
+    const [notificationMessage, setNotificationMessage] = useState('');
+    const [notificationType, setNotificationType] = useState(''); // 'success' o 'error'
+
+    // Función para mostrar notificaciones
+    const showNotificationMessage = (message, type) => {
+        setNotificationMessage(message);
+        setNotificationType(type);
+        setShowNotification(true);
+        
+        // Ocultar automáticamente después de 5 segundos
+        setTimeout(() => {
+            setShowNotification(false);
+        }, 5000);
+    };
+
     //Cargar tipEnt
     useEffect(() => {
         const fetchData = async () => {
@@ -34,7 +50,7 @@ function EntME() {
             setLoading(false);
         } catch (error) {
             console.error("Error fetching data:", error);
-            setError(error.message);
+            showNotificationMessage('Error al cargar tipos de entidad: ' + error.message, 'error');
             setLoading(false);
         }
         };
@@ -49,7 +65,7 @@ function EntME() {
             setOrganismos(data);
             setLoading(false);
         } catch (error) {
-            setError(error.message);
+            showNotificationMessage('Error al cargar organismos: ' + error.message, 'error');
             setLoading(false);
         }
         };
@@ -63,7 +79,7 @@ function EntME() {
             const data = await EntidadAPI.getEntidades();
             setEntList(data);
         } catch (error) {
-            setError(error.message);
+            showNotificationMessage('Error al cargar entidades: ' + error.message, 'error');
         }
       };
       fetchEnt();
@@ -86,9 +102,10 @@ function EntME() {
             
             toggleOrgForm();
             setNewOrganismo({siglas: '', nombre: ''});
+            showNotificationMessage("Organismo creado correctamente", 'success');
             
         } catch (error) {
-            alert(`Error al guardar ${error.message}`);
+            showNotificationMessage('Error al guardar organismo: ' + error.message, 'error');
         }
     }
 
@@ -111,7 +128,7 @@ function EntME() {
             !editingEntidad?.tipoEntidad?.trim() ||
             !editingEntidad?.organismoSiglas?.trim()
         ) {
-            alert('Por favor complete los campos')
+            showNotificationMessage('Por favor complete todos los campos obligatorios', 'error');
             return;
         }
 
@@ -134,9 +151,10 @@ function EntME() {
             }
 
             setEditingEntidad(null);
-            alert('Entidad actualizada correctamente');
+            setEntList(prev => prev.map(ent => ent.siglas === updatedEntidad.siglas ? updatedEntidad : ent));
+            showNotificationMessage('Entidad actualizada correctamente', 'success');
         } catch (error) {
-            let errorMessage = 'Error al actualizar la carrera';
+            let errorMessage = 'Error al actualizar la entidad';
             if (error.response) {
                 errorMessage += `: ${error.response.data || error.response.statusText}`;
             } else if (error.request) {
@@ -145,7 +163,7 @@ function EntME() {
                 errorMessage += `: ${error.message}`;
             }
             
-            alert(errorMessage);
+            showNotificationMessage(errorMessage, 'error');
             setEditingEntidad(null)
         }
     }
@@ -156,10 +174,10 @@ function EntME() {
             try {
                 await EntidadAPI.deleteEntidad(siglas);
                 setEntList(entList.filter(ent => ent.siglas !== siglas));
-                alert('Entidad eliminada correctamente');
+                showNotificationMessage('Entidad eliminada correctamente', 'success');
             } catch (error) {
-                console.error('Error eliminando empleador:', error);
-                alert(`Error al eliminar: ${error.response?.data?.message || error.message}`);
+                console.error('Error eliminando entidad:', error);
+                showNotificationMessage('Error al eliminar: ' + error.message, 'error');
             }
         }
     }
@@ -181,10 +199,10 @@ function EntME() {
                     <tbody>
                         {entList.map((ent) => (
                             <tr key={ent.siglas}>
-                                <td>{ent.siglas}</td>{}
-                                <td>{ent.nombre}</td>{}
-                                <td>{ent.tipoEntidad}</td>{}
-                                <td>{ent.organismo?.siglas}</td>{}
+                                <td>{ent.siglas}</td>
+                                <td>{ent.nombre}</td>
+                                <td>{ent.tipoEntidad}</td>
+                                <td>{ent.organismo?.siglas}</td>
                                 <td>
                                     <button
                                         className='edit-button'
@@ -373,6 +391,21 @@ function EntME() {
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Notificación flotante */}
+            {showNotification && (
+                <div className={`notification ${notificationType}`}>
+                    <div className="notification-content">
+                        <span className="notification-message">{notificationMessage}</span>
+                        <button 
+                            className="notification-close"
+                            onClick={() => setShowNotification(false)}
+                        >
+                            ×
+                        </button>
                     </div>
                 </div>
             )}

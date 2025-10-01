@@ -6,23 +6,17 @@ import { CatOcupAPI, EgresadoAPI, EmpleadorAPI, EntidadAPI, ExpLabAPI, NivEscAPI
 import './ulstyle.css';
 import '../GlobalStyles/table.css';
 import '../GlobalStyles/Forms.css';
-import Select from 'react-select';
 
 function UlAdd() {
     const [ci, setCi] = useState('');
-    const [organismo, setOrganismo] = useState([]);
     const [selectOrg, setSelectOrg] = useState('');
     const [selectTipoEntidad, setSelectTipoEntidad] = useState('');
-    const [entidad, setEntidad] = useState([]);
     const [entidadesFiltradas, setEntidadesFiltradas] = useState([]);
     const [loadingEntidades, setLoadingEntidades] = useState(false);
-    const [selectEntidad, setSelectEntidad] = useState([]);
-    const [empleador, setEmpleador] = useState('');
+    const [selectEntidad, setSelectEntidad] = useState('');
     const [empleadoresFiltrados, setEmpleadoresFiltrados] = useState([]);
     const [loadingEmpleador, setLoadingEmpleador] = useState(false);
-    const [selectEmpleador, setSelectEmpleador] = useState('');
     const [ulList, setUlList] = useState([]);
-    const [error, setError] = useState(null);
     const [showModal, setShowModal] = useState(false);
     const [egresadoData, setEgresadoData] = useState(null);
     const [organismos, setOrganismos] = useState([]);
@@ -39,26 +33,14 @@ function UlAdd() {
         organismo: ''
     });
     
-    // Agregar estados para las opciones de los enums
+    // Estados para las opciones de los enums
     const [sexoOptions, setSexoOptions] = useState([]);
     const [tipoEntidadOptions, setTipoEntidadOptions] = useState([]);
     const [expLaboralOptions, setExpLaboralOptions] = useState([]);
     const [nivelEscolarOptions, setNivelEscolarOptions] = useState([]);
     const [catOcupOptions, setCatOcupOptions] = useState([]);
     
-    const [showEmplForm, setShowEmplForm] = useState(false);
     const [empleadoresSeleccionados, setEmpleadoresSeleccionados] = useState([]);
-    const [newEmpleador, setNewEmpleador] = useState({
-        ci: '',
-        nombre: '',
-        telefono: '',
-        entidades: [], 
-        correo: '',
-        nivelEscolar: '',
-        categoriaOcupacional: '',
-        experienciaLaboral: '',
-        sexo: '',
-    });
     const [startYear, setStartYear] = useState('');
     const [endYear, setEndYear] = useState('');
     const [ciValid, setCiValid] = useState(false);
@@ -73,7 +55,23 @@ function UlAdd() {
     const [editEntidadesFiltradas, setEditEntidadesFiltradas] = useState([]);
     const [editEmpleadoresFiltrados, setEditEmpleadoresFiltrados] = useState([]);
 
-    //Cargar enums
+    // Estados para notificaciones
+    const [showNotification, setShowNotification] = useState(false);
+    const [notificationMessage, setNotificationMessage] = useState('');
+    const [notificationType, setNotificationType] = useState('');
+
+    // Función para mostrar notificaciones
+    const showNotificationMessage = (message, type) => {
+        setNotificationMessage(message);
+        setNotificationType(type);
+        setShowNotification(true);
+        
+        setTimeout(() => {
+            setShowNotification(false);
+        }, 5000);
+    };
+
+    // Cargar enums
     useEffect(() => {
         const loadEnumData = async () => {
             try {
@@ -92,13 +90,14 @@ function UlAdd() {
                 setCatOcupOptions(catOcupData);
             } catch (error) {
                 console.error('Error loading enum data:', error);
+                showNotificationMessage('Error cargando datos de enumeraciones: ' + error.message, 'error');
             }
         };
 
         loadEnumData();
     }, []);
 
-    //Cargar UL del egresado
+    // Cargar UL del egresado
     useEffect(() => {
       const fetchUL = async () => {
         if (!egresadoData?.ci) {
@@ -110,21 +109,21 @@ function UlAdd() {
             const data = await ULAPI.getULfiltradas(egresadoData.ci);
             setUlList(data);
         } catch (error) {
-            setError(error.message);
+            showNotificationMessage('Error cargando ubicaciones laborales: ' + error.message, 'error');
         }
       };
       fetchUL();
     }, [egresadoData]);
     
 
-    //Cargar organismo
+    // Cargar organismo
     useEffect(() => {
       const fetchOrganismo = async () => {
         try {
             const data = await OrganismoAPI.getOrganismos();
-            setOrganismo(data);
+            setOrganismos(data);
         } catch (error) {
-            setError(error.message);
+            showNotificationMessage('Error cargando organismos: ' + error.message, 'error');
         }
       };
       fetchOrganismo();
@@ -132,90 +131,112 @@ function UlAdd() {
     
     // Cargar entidades filtradas
     useEffect(() => {
-    const loadEntidades = async () => {
-        if(selectOrg && selectTipoEntidad) {
-        setLoadingEntidades(true);
-        try {
-            const data = await EntidadAPI.getEntidadesFiltradas(selectOrg, selectTipoEntidad);
-            const options = data.map(ent => ({
-            value: ent.siglas,
-            label: ent.nombre
-            }));
-            setEntidadesFiltradas(options);
-        } catch (error) {
-            console.error('Error cargando entidades ',error);
-            setEntidadesFiltradas([]);
-        } finally {
-            setLoadingEntidades(false);
-        }
-        } else {
-        setEntidadesFiltradas([]);
-        setSelectEntidad('');
-        }
-    };
-    loadEntidades();
+        const loadEntidades = async () => {
+            if(selectOrg && selectOrg !== '' && selectTipoEntidad && selectTipoEntidad !== '') {
+                setLoadingEntidades(true);
+                try {
+                    const data = await EntidadAPI.getEntidadesFiltradas(selectOrg, selectTipoEntidad);
+                    const options = data.map(ent => ({
+                        value: ent.siglas,
+                        label: ent.nombre
+                    }));
+                    setEntidadesFiltradas(options);
+                } catch (error) {
+                    console.error('Error cargando entidades:', error);
+                    if (!error.message.includes('403')) {
+                        showNotificationMessage('Error cargando entidades: ' + error.message, 'error');
+                    }
+                    setEntidadesFiltradas([]);
+                } finally {
+                    setLoadingEntidades(false);
+                }
+            } else {
+                setEntidadesFiltradas([]);
+                setSelectEntidad('');
+                setEmpleadoresFiltrados([]);
+                setEmpleadoresSeleccionados([]);
+            }
+        };
+        
+        const timer = setTimeout(loadEntidades, 300);
+        return () => clearTimeout(timer);
     }, [selectOrg, selectTipoEntidad]);
 
     // Cargar empleadores filtrados
     useEffect(() => {
-    const loadEmpleadores = async () => {
-        if (selectEntidad) {
-        setLoadingEmpleador(true);
-        try {
-            const data = await EmpleadorAPI.getEmpleadoresFiltrados(selectEntidad);
-            const options = data.map(emp => ({
-                value: emp.ci,
-                label: emp.nombre
-            }));
-            setEmpleadoresFiltrados(options);
-        } catch (error) {
-            console.error('Error cargando empleadores ',error);
-            setEmpleadoresFiltrados([]);
-        } finally {
-            setLoadingEmpleador(false);
-        }
-        } else {
-        setEmpleadoresFiltrados([]);
-        setSelectEmpleador('');
-        }
-    };
-    loadEmpleadores();
+        const loadEmpleadores = async () => {
+            if (selectEntidad && selectEntidad !== '') {
+                setLoadingEmpleador(true);
+                try {
+                    const data = await EmpleadorAPI.getEmpleadoresFiltrados(selectEntidad);
+                    const options = data.map(emp => ({
+                        value: emp.ci,
+                        label: emp.nombre
+                    }));
+                    setEmpleadoresFiltrados(options);
+                } catch (error) {
+                    console.error('Error cargando empleadores:', error);
+                    if (!error.message.includes('403')) {
+                        showNotificationMessage('Error cargando empleadores: ' + error.message, 'error');
+                    }
+                    setEmpleadoresFiltrados([]);
+                } finally {
+                    setLoadingEmpleador(false);
+                }
+            } else {
+                setEmpleadoresFiltrados([]);
+                setEmpleadoresSeleccionados([]);
+            }
+        };
+        
+        const timer = setTimeout(loadEmpleadores, 300);
+        return () => clearTimeout(timer);
     }, [selectEntidad]);
 
-    //Validar ci automaticamente cuando cambia
+    // Validar CI automáticamente cuando cambia
     useEffect(() => {
       const valid = /^\d{11}$/.test(ci);
       setCiValid(valid);
 
-      //Limpiar datos si el ci cambiar
       if (egresadoData && egresadoData.ci !== ci) {
         setEgresadoData(null);
       }
     }, [ci, egresadoData]);
     
 
-    //Funcion para obtener datos del egresado
+    // Función para obtener datos del egresado 
     const fetchEgresadoData = async (ci) => {
         try {
             const data = await EgresadoAPI.getEgresadoByCI(ci);
-            return data;
+            
+            if (data && data.ci) {
+                return data;
+            } else {
+                showNotificationMessage('Egresado no encontrado en la base de datos', 'error');
+                return null;
+            }
         } catch (error) {
-            setError('Egresado no encontrado');
+            console.error('Error fetching egresado:', error);
+            if (error.response && error.response.status === 404) {
+                showNotificationMessage('Egresado no encontrado', 'error');
+            } else {
+                showNotificationMessage('Error al buscar el egresado: ' + error.message, 'error');
+            }
             return null;
         }
     };
 
-    //Cargar UL del egresado
+    // Cargar UL del egresado
     const fetchUL = async (ciValue) => {
         try {
             const data = await ULAPI.getULfiltradas(ciValue);
             setUlList(data);
         } catch (error) {
-            setError(error.message);
+            showNotificationMessage('Error cargando ubicaciones laborales: ' + error.message, 'error');
         }
     };
 
-    //Efecto para caargar datos cuando el ci cambia y es valido
+    // Efecto para cargar datos cuando el CI cambia y es válido
     useEffect(() => {
         const valid = /^\d{11}$/.test(ci);
         setCiValid(valid);
@@ -223,22 +244,20 @@ function UlAdd() {
         if (valid) {
             const loadData = async () => {
                 try {
-                    // Cargar datos del egresado
                     const data = await fetchEgresadoData(ci);
                     if (data) {
                         setEgresadoData(data);
-                        setError(null);
-                        
-                        // Cargar ubicaciones laborales
                         await fetchUL(ci);
                     } else {
                         setEgresadoData(null);
                         setUlList([]);
+                        setShowModal(false);
                     }
                 } catch (error) {
-                    setError('Error al cargar los datos');
+                    console.error('Error al cargar los datos del egresado:', error);
                     setEgresadoData(null);
                     setUlList([]);
+                    setShowModal(false);
                 }
             };
             loadData();
@@ -249,43 +268,47 @@ function UlAdd() {
         }
     }, [ci]);
 
-    //Funcion para cancelar
+    // Función para cancelar
     const handleCancel = () => {
         setCi('');
         setShowModal(false);
         setEgresadoData(null);
     }
 
-    //Funcion para aceptar
+    // Función para aceptar
     const handleAccept = () => {
         setShowModal(false);
     }
 
-    //Funcion para abrir y cerrar formulario de nuevo organismo
+    // Función para abrir y cerrar formulario de nuevo organismo
     const toggleOrgForm = () => setShowOrgForm(!showOrgForm);
     
-    //Maneja envio del nuevo organismo
+    // Manejar envío del nuevo organismo
     const handleSaveOrganismo = async (e) => {
         e.preventDefault();
         try {
             await OrganismoAPI.saveOrganismo(newOrganismo);
             
             const data = await OrganismoAPI.getOrganismos();
-            setOrganismo(data);
+            setOrganismos(data);
             
-            // Seleccionar automáticamente el nuevo organismo
             setSelectOrg(newOrganismo.siglas);
-            
             toggleOrgForm();
             setNewOrganismo({siglas: '', nombre: ''});
+            showNotificationMessage('Organismo creado correctamente', 'success');
             
         } catch (error) {
-            alert(`Error al guardar ${error.message}`);
+            showNotificationMessage('Error al guardar organismo: ' + error.message, 'error');
         }
     }
 
     // Función para abrir formulario de entidad con valores preseleccionados
     const toggleEntidadForm = () => {
+        if (!selectOrg || !selectTipoEntidad) {
+            showNotificationMessage('Debe seleccionar organismo y tipo de entidad primero', 'error');
+            return;
+        }
+        
         setNewEntidad({
             ...newEntidad,
             tipoEntidad: selectTipoEntidad,
@@ -305,7 +328,6 @@ function UlAdd() {
                 organismo: { siglas: newEntidad.organismo }
             });
 
-            // Actualizar lista de entidades
             const data = await EntidadAPI.getEntidadesFiltradas(selectOrg, selectTipoEntidad);
             const options = data.map(ent => ({
                 value: ent.siglas,
@@ -313,233 +335,150 @@ function UlAdd() {
             }));
             setEntidadesFiltradas(options);
 
-            //Seleccionar automaticamente la nueva entidad
             setSelectEntidad(newEntidad.siglas);
-            
             toggleEntidadForm();
             setNewEntidad({ siglas: '', nombre: '', tipoEntidad: '', organismo: '' });
+            showNotificationMessage('Entidad creada correctamente', 'success');
         } catch (error) {
-            alert(`Error al guardar: ${error.message}`);
+            showNotificationMessage('Error al guardar entidad: ' + error.message, 'error');
         }
     }
 
-    //Funcion para abrir y cerrar formulario de empleador con valores predeterminados
-    const toggleEmpleadorForm = () => {
-        setNewEmpleador({
-            ...newEmpleador,
-            entidades: [selectEntidad]
-        });
-        setShowEmplForm(!showEmplForm);
-    };
-
-    //Manejar envio de nuevo empleador
-    const handleSaveEmpleador = async (e) => {
-        e.preventDefault();
-
-        // Validaciones básicas
-        if (!newEmpleador.ci || !newEmpleador.nombre || newEmpleador.entidades.length === 0) {
-            alert('Faltan campos obligatorios: CI, Nombre y Entidad');
-            return;
-        }
-
-        if (newEmpleador.ci.length !== 11) {
-            alert('El carnet debe tener 11 dígitos');
-            return;
-        }
-
-        // Construir objeto empleador
-        const nuevoEmpleador = {
-            ci: newEmpleador.ci,
-            nombre: newEmpleador.nombre,
-            telefono: newEmpleador.telefono,
-            correo: newEmpleador.correo,
-            sexo: newEmpleador.sexo,
-            entidades: newEmpleador.entidades,
-            experienciaLaboral: newEmpleador.experienciaLaboral,
-            nivelEscolar: newEmpleador.nivelEscolar,
-            categoriaOcupacional: newEmpleador.categoriaOcupacional,
-            provincia: newEmpleador.provincia || '', // No está en el formulario modal
-        };
-
-        try {
-            // Guardar empleador
-            await EmpleadorAPI.saveEmpleador(nuevoEmpleador);
-            alert('Empleador guardado con éxito');
-
-            // Cerrar modal y resetear
-            setShowEmplForm(false);
-            setNewEmpleador({
-                ci: '',
-                nombre: '',
-                telefono: '',
-                entidades: [], 
-                correo: '',
-                nivelEscolar: '',
-                categoriaOcupacional: '',
-                experienciaLaboral: '',
-                sexo: '',
-            });
-
-            // Actualizar lista de empleadores
-            const data = await EmpleadorAPI.getEmpleadoresFiltrados(selectEntidad);
-            const options = data.map(emp => ({
-                value: emp.ci,
-                label: emp.nombre
-            }));
-            setEmpleadoresFiltrados(options);
-            
-            // Seleccionar automáticamente el nuevo empleador
-            setEmpleadoresSeleccionados(prev => [...prev, nuevoEmpleador.ci]);
-
-        } catch (error) {
-            alert(`Error al guardar: ${error.message}`);
-        }
-    };
-
-    //Generar opciones de años
+    // Generar opciones de años
     const currentYear = new Date().getFullYear();
     const startYears = Array.from(
         { length: currentYear - 2009 }, 
-        (_, index) => 2010 + index);
-    // Convertir startYear a numero para calculos
+        (_, index) => 2010 + index
+    );
     const startYearNum = startYear ? parseInt(startYear, 10) : null;
-    //Generar años finales
     const endYears = startYearNum ? Array.from(
         {length: currentYear - startYearNum + 1},
         (_, index) => startYearNum + index
     ) : [];
 
-    // Agrega este efecto para manejar el color dinámicamente
-    useEffect(() => {
-        const entidadSelect = document.querySelector('.entidad-select');
-        if (entidadSelect) {
-            entidadSelect.style.color = selectEntidad === '' ? 'red' : 'black';
-        }
-    }, [selectEntidad]);
-
-    useEffect(() => {
-        const empleadorSelect = document.querySelector('.empleador-select');
-        if (empleadorSelect) {
-            empleadorSelect.style.color = selectEmpleador === '' ? 'red' : 'black';
-        }
-    }, [selectEmpleador]);
-
-    useEffect(() => {
-        const yearSelect = document.querySelector('.year-select');
-        if (yearSelect) {
-            yearSelect.style.color = startYear === '' ? 'red' : 'black';
-        }
-    }, [startYear]);
-
-    //Crear UL
+    // CREAR UL
     const handleSaveUL = async (e) => {
-        //Validar ci antes de continuar
-        if (!ciValid) {
-            alert('Carnet de identidad inválido o no encontrado');
-            return;
-        }
-
-        //Obtener datos del egresado si no estan disponibles
-        let egresado = egresadoData;
-        if (!egresado) {
-            egresado = await fetchEgresadoData(ci);
-            if (!egresado) return;
-            setEgresadoData(egresado);
-        }
-
         e.preventDefault();
-        if(!egresadoData || !selectEntidad) {
-            alert('Faltan campos obligatorios');
+        
+        // Validación (empleador no es obligatorio)
+        if (!ciValid) {
+            showNotificationMessage('Carnet de identidad inválido o no encontrado', 'error');
             return;
         }
 
-        //Crear nueva UL
-        const nuevaUL = {
-            egresado: {ci: egresadoData.ci},
-            entidad: {siglas: selectEntidad},
-            empleadores: empleadoresSeleccionados.map(ci => ({ ci })),
-            añoInicio: startYear,
-            añoFin: endYear,
-        };
+        if (!egresadoData || !egresadoData.ci) {
+            showNotificationMessage('No se han podido cargar los datos del egresado', 'error');
+            return;
+        }
+
+        if (!selectEntidad || selectEntidad.trim() === '') {
+            showNotificationMessage('Debe seleccionar una entidad', 'error');
+            return;
+        }
+
+        if (!startYear || startYear === '') {
+            showNotificationMessage('El año de inicio es obligatorio', 'error');
+            return;
+        }
 
         try {
-            await ULAPI.saveUL(nuevaUL);
-            alert('Ubicación Laboral guardada exitosamente');
+            // Construir el objeto EXACTAMENTE como espera el DTO del backend
+            const nuevaUL = {
+                egresadoCI: egresadoData.ci,
+                entidadSiglas: selectEntidad,
+                empleadoresCIs: empleadoresSeleccionados.length > 0 
+                    ? Array.from(new Set(empleadoresSeleccionados))
+                    : [],
+                añoInicio: parseInt(startYear),
+                añoFin: endYear ? parseInt(endYear) : null
+            };
 
+            const response = await ULAPI.saveUL(nuevaUL);
+            
+            showNotificationMessage('Ubicación Laboral guardada exitosamente', 'success');
+
+            // Recargar la lista
             await fetchUL(egresadoData.ci);
 
-            //Resetear formulario
+            // Resetear formulario
             setSelectOrg('');
             setSelectTipoEntidad('');
             setSelectEntidad('');
-            setSelectEmpleador('')
+            setEmpleadoresSeleccionados([]);
             setStartYear('');
             setEndYear('');
+            
         } catch (error) {
-            setError(error.message);
-            alert(`Error al guardar : ${error.message}`);
+            if (error.response) {
+                if (error.response.status === 400) {
+                    showNotificationMessage('Error en los datos: ' + (error.response.data.message || error.response.data), 'error');
+                } else {
+                    showNotificationMessage('Error del servidor: ' + error.response.status, 'error');
+                }
+            } else {
+                showNotificationMessage('Error: ' + error.message, 'error');
+            }
         }
     }
 
-    //Manejar edicion
-    const handleEdit = async (ul) => {
-        try {
-            // Obtener detalles completos de la entidad
-            const entidadCompleta = await EntidadAPI.getEntidadBySiglas(ul.entidad.siglas);
-            
-            setEditingUL(ul);
-            setEditOrg(entidadCompleta.organismo.siglas);
-            setEditTipoEntidad(entidadCompleta.tipoEntidad);
-            setEditEntidad(entidadCompleta.siglas);
-            
-            const empleadoresCIs = ul.empleadores.map(emp => emp.ci);
-            setEditEmpleadoresSeleccionados(empleadoresCIs);
-            
-            setEditStartYear(ul.añoInicio);
-            setEditEndYear(ul.añoFin);
-        } catch (error) {
-            alert('Error al cargar detalles de la entidad: ' + error.message);
-        }
+    // Manejar edición
+    const handleEdit = (ul) => {
+        setEditingUL(ul);
+        setEditOrg(ul.entidad.organismo.siglas);
+        setEditTipoEntidad(ul.entidad.tipoEntidad);
+        setEditEntidad(ul.entidad.siglas);
+        
+        const empleadoresCIs = ul.empleadores.map(emp => emp.ci);
+        setEditEmpleadoresSeleccionados(empleadoresCIs);
+        
+        setEditStartYear(ul.añoInicio);
+        setEditEndYear(ul.añoFin);
     };
 
-    //Manejar actualizacion
+    // Actualizar ubicación laboral
     const handleUpdate = async (e) => {
         e.preventDefault();
 
         if (!editingUL || !egresadoData) {
-            alert('No se ha seleccionado una ubicacion laboral para edit');
+            showNotificationMessage('No se ha seleccionado una ubicación laboral para editar', 'error');
             return;
         }
 
         if (!editEntidad) {
-            alert('La entidad es obligatoria');
+            showNotificationMessage('La entidad es obligatoria', 'error');
             return;
         }
 
-        //construir objeto actualizado
-        const updatedUL = {
-            id: editingUL.id,
-            egresado: {ci: egresadoData.ci},
-            entidad: {siglas: editEntidad},
-            empleadores: editEmpleadoresSeleccionados.map(ci => ({ci})),
-            añoInicio: editStartYear,
-            añoFin: editEndYear,
-        };
-
         try {
+            const updatedUL = {
+                id: editingUL.id,
+                egresado: { 
+                    ci: egresadoData.ci,
+                    nombre: egresadoData.nombre 
+                },
+                entidad: { 
+                    siglas: editEntidad,
+                    nombre: editEntidadesFiltradas.find(e => e.value === editEntidad)?.label || editEntidad,
+                    tipoEntidad: editTipoEntidad
+                },
+                empleadores: editEmpleadoresSeleccionados.map(ci => ({
+                    ci: ci,
+                    nombre: editEmpleadoresFiltrados.find(e => e.value === ci)?.label || ci
+                })),
+                añoInicio: parseInt(editStartYear),
+                añoFin: editEndYear ? parseInt(editEndYear) : null,
+            };
+
             await ULAPI.updateUL(updatedUL);
-            alert('Ubicación Laboral actualizada con éxito');
-
-            //actualizar lista
+            showNotificationMessage('Ubicación Laboral actualizada con éxito', 'success');
             await fetchUL(egresadoData.ci);
-
             setEditingUL(null);
         } catch (error) {
-            alert(`Error al actualizar: ${error.message}`);
+            showNotificationMessage('Error al actualizar ubicación laboral: ' + error.message, 'error');
         }
     };
 
-    //Cargar entidades filtradas para la edicion
+    // Cargar entidades filtradas para la edición
     useEffect(() => {
       const loadEditEntidades = async () => {
         if (editOrg && editTipoEntidad) {
@@ -551,7 +490,7 @@ function UlAdd() {
                 }));
                 setEditEntidadesFiltradas(options);
             } catch (error) {
-                console.error('Error cargando entidades para edicion ', error);
+                console.error('Error cargando entidades para edición:', error);
                 setEditEntidadesFiltradas([]);
             }
         } else {
@@ -561,7 +500,7 @@ function UlAdd() {
       loadEditEntidades();
     }, [editOrg, editTipoEntidad]);
     
-    //Cargar empleadores filtrados para edicion
+    // Cargar empleadores filtrados para edición
     useEffect(() => {
       const loadEditEmpleadores = async () => {
         if (editEntidad) {
@@ -573,7 +512,7 @@ function UlAdd() {
                 }));
                 setEditEmpleadoresFiltrados(options);
             } catch (error) {
-                console.error('Error cargando empleadores para edicion ', error);
+                console.error('Error cargando empleadores para edición:', error);
                 setEditEmpleadoresFiltrados([]);
             }
         } else {
@@ -583,51 +522,42 @@ function UlAdd() {
       loadEditEmpleadores();
     }, [editEntidad]);
    
-    //Manejar eliminacion
+    // Manejar eliminación
     const handleDelete = async (id) => {
         if (window.confirm('¿Está seguro de que desea eliminar esta ubicación laboral?')) {
             try {
                 await ULAPI.deleteUL(id);
-                alert('Ubicación Laboral eliminada exitosamente');
+                showNotificationMessage('Ubicación Laboral eliminada exitosamente', 'success');
 
                 if (egresadoData) {
                     await fetchUL(egresadoData.ci);
                 }
             } catch (error) {
-                alert(`Error al eliminar: ${error.message}`);
+                showNotificationMessage('Error al eliminar ubicación laboral: ' + error.message, 'error');
             }
         }
     };
 
     return(
         <div className="container">
-        {/*Modal de confirmacion*/}
+        {/* Modal de confirmación */}
         {showModal && egresadoData && (
             <div className="modal-overlay-search">
                 <div className="modal-content-search">
                     <h3>Confirmar Egresado</h3>
-
                     <div className="egresado-info">
                         <p><strong>Nombre: </strong> {egresadoData.nombre}</p>
                         <p><strong>Año de Graduación: </strong> {egresadoData.añoGraduacion}</p>
-                        <p><strong>Carrera: </strong> {egresadoData.carrera?.siglas || 'No disponible'}</p>
-                        <p><strong>Tipo de Curso: </strong> {egresadoData.tipoCurso?.siglas || 'No disponible'}</p>
                         <p><strong>Municipio: </strong> {egresadoData.municipio?.nombre || 'No disponible'}</p>
                         <p><strong>Teléfono: </strong> {egresadoData.telefono}</p>
                         <p><strong>Correo: </strong> {egresadoData.correo}</p>
                         <p><strong>Sexo: </strong> {egresadoData.sexo}</p>
-                        </div>
+                    </div>
                     <div className="modal-buttons">
-                        <button
-                            className="cancel-btn"
-                            onClick={handleCancel}
-                        >
+                        <button className="cancel-btn" onClick={handleCancel}>
                             Cancelar
                         </button>
-                        <button
-                            className="save-btn"
-                            onClick={handleAccept}
-                        >
+                        <button className="save-btn" onClick={handleAccept}>
                             Aceptar
                         </button>
                     </div>
@@ -658,15 +588,12 @@ function UlAdd() {
                 </div>
             </div>
 
-            {/*Mostrar informacion basica del egresado si esta disponible*/}
+            {/* Mostrar información básica del egresado si está disponible */}
             {egresadoData && !showModal && (
                 <div className="egresado-summary">
                     <h3>Egresado seleccionado</h3>
                     <p><strong>Nombre: </strong>{egresadoData.nombre}</p>
-                    <button
-                        className="edit-btn"
-                        onClick={() => setShowModal(true)}
-                    >
+                    <button className="edit-btn" onClick={() => setShowModal(true)}>
                         Ver detalles completos
                     </button>
                 </div>
@@ -681,9 +608,9 @@ function UlAdd() {
                             className="select" 
                         >
                             <option value=''>ORGANISMO</option>
-                            {organismo.map((org) => (
+                            {organismos.map((org) => (
                             <option key={org.siglas} value={org.siglas}>
-                                {org.nombre}
+                                {org.siglas}
                             </option>
                             ))}
                         </select>
@@ -694,14 +621,14 @@ function UlAdd() {
                         >
                             <IoAddCircleOutline />
                         </button>
-                        </div>
+                    </div>
 
                     <div className="dropdown combo-item">
                         <select
                             value={selectTipoEntidad}
                             onChange={(e) => setSelectTipoEntidad(e.target.value)}
                             className="select"
-                            >
+                        >
                             <option value='' className="placeholder-option">TIPO ENTIDAD</option>
                             {tipoEntidadOptions.map((te) => (
                                 <option key={te.value} value={te.value}>
@@ -735,12 +662,14 @@ function UlAdd() {
                             type="button" 
                             className="new-button"
                             onClick={toggleEntidadForm}
+                            disabled={!selectOrg || !selectTipoEntidad}
+                            title={!selectOrg || !selectTipoEntidad ? "Seleccione organismo y tipo de entidad primero" : "Agregar nueva entidad"}
                         >
                             <IoAddCircleOutline />
                         </button>
                     </div>
 
-                    <div className="dropdown-new combo-item">
+                    <div className="dropdown combo-item">
                         <select
                             multiple
                             value={empleadoresSeleccionados}
@@ -750,7 +679,7 @@ function UlAdd() {
                             }}
                             className="select empleador-select"
                             disabled={!selectEntidad || loadingEmpleador}
-                            size={3} // Muestra 3 opciones a la vez
+                            size={3}
                             style={{ 
                             height: 'auto', 
                             minHeight: '36px',
@@ -760,21 +689,16 @@ function UlAdd() {
                             <option value="" disabled>EMPLEADORES</option>
                             {loadingEmpleador ? (
                             <option>Cargando empleadores...</option>
-                            ) : (
+                            ) : empleadoresFiltrados.length > 0 ? (
                             empleadoresFiltrados.map((emp) => (
                                 <option key={emp.value} value={emp.value}>
                                 {emp.label}
                                 </option>
                             ))
+                            ) : (
+                            <option disabled>No hay empleadores para esta entidad</option>
                             )}
                         </select>
-                        <button 
-                            type="button" 
-                            className="new-button"
-                            onClick={toggleEmpleadorForm}
-                        >
-                            <IoAddCircleOutline />
-                        </button>
                     </div>
                 </div>
 
@@ -787,10 +711,7 @@ function UlAdd() {
                         >
                             <option value=''>Año de Inicio</option>
                             {startYears.map(year => (
-                                <option
-                                    key={year}
-                                    value={year}
-                                >
+                                <option key={year} value={year}>
                                     {year}
                                 </option>
                             ))}
@@ -805,10 +726,7 @@ function UlAdd() {
                         >
                             <option value=''>Año de Fin</option>
                             {endYears.map(year => (
-                                <option
-                                    key={year}
-                                    value={year}
-                                >
+                                <option key={year} value={year}>
                                     {year}
                                 </option>
                             ))}
@@ -818,7 +736,9 @@ function UlAdd() {
 
                 <div className="button-container">
                     <button
+                        type="button"
                         onClick={handleSaveUL}
+                        disabled={!ciValid || !selectEntidad || !startYear}
                     >
                         Guardar
                     </button>
@@ -841,9 +761,14 @@ function UlAdd() {
                         {ulList.map((ul) => (
                             <tr key={ul.id}>
                                 <td>{ul.entidad.siglas}</td>
-                                <td>{ul.empleadores.map(emp => (<div key={emp.ci}>{emp.nombre}</div>))}</td>
+                                <td>
+                                    {ul.empleadores && ul.empleadores.length > 0 
+                                        ? ul.empleadores.map(emp => (<div key={emp.ci}>{emp.nombre}</div>))
+                                        : 'Sin empleador'
+                                    }
+                                </td>
                                 <td>{ul.añoInicio}</td>
-                                <td>{ul.añoFin}</td>
+                                <td>{ul.añoFin || 'Actual'}</td>
                                 <td>
                                     <button 
                                         className="edit-button"
@@ -865,452 +790,268 @@ function UlAdd() {
             </div>
         </div>    
 
-            {/*Formulario flotante organismo*/}
-            {showOrgForm && (
-                <div className='modal-overlay'>
-                    <div className='form-modal'>
-                        <div className='modal-header'>
-                            <h3>Nuevo Organismo</h3>
-                            <button
-                                className='close-btn'
-                                onClick={toggleOrgForm}
-                            >
-                                <IoClose />
-                            </button>
-                        </div>
-                        <form onSubmit={handleSaveOrganismo}>
-                            <div className='input-group'>
-                                <input 
-                                    type='text'
-                                    value={newOrganismo.siglas}
-                                    onChange={(e) => setNewOrganismo({
-                                        ...newOrganismo,
-                                        siglas: e.target.value.toUpperCase()
-                                    })}
-                                    placeholder="Siglas"
-                                    maxLength='10'
-                                    style={{color: 'black'}}
-                                    className='placeholder-red'
-                                    required
-                                />
-                            </div>
-                            <div className='input-group'>
-                                <input 
-                                    type='text'
-                                    value={newOrganismo.nombre}
-                                    onChange={(e) => setNewOrganismo({
-                                        ...newOrganismo,
-                                        nombre: e.target.value
-                                    })}
-                                    placeholder="Nombre"
-                                    maxLength='30'
-                                    style={{color: 'black'}}
-                                    className='placeholder-red'
-                                    required
-                                />
-                            </div>
-                            <div className='form-buttons'>
-                                <button
-                                    type='button'
-                                    className='cancel-btn'
-                                    onClick={toggleOrgForm}
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type='submit'
-                                    className='save-btn'
-                                >
-                                    Guardar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-
-            {/* Formulario flotante para Entidad */}
-            {showEntidadForm && (
-                <div className='modal-overlay'>
-                    <div className='form-modal'>
-                        <div className='modal-header'>
-                            <h2>Nueva Entidad</h2>
-                            <button 
-                                className='close-btn' 
-                                onClick={toggleEntidadForm}
-                            >
-                                <IoClose />
-                            </button>
-                        </div>
-                        <form onSubmit={handleSaveEntidad}>
-                            <div className='input-group'>
-                                <input 
-                                    type='text'
-                                    placeholder='Siglas'
-                                    value={newEntidad.siglas}
-                                    onChange={(e) => setNewEntidad({
-                                        ...newEntidad,
-                                        siglas: e.target.value.toUpperCase()
-                                    })}
-                                    maxLength='10'
-                                    style={{color: 'black'}}
-                                    className='placeholder-red'
-                                    required
-                                />
-                            </div>
-                            <div className='input-group'>
-                                <input 
-                                    type='text'
-                                    placeholder='Nombre'
-                                    value={newEntidad.nombre}
-                                    onChange={(e) => setNewEntidad({
-                                        ...newEntidad,
-                                        nombre: e.target.value
-                                    })}
-                                    maxLength='30'
-                                    style={{color: 'black'}}
-                                    className='placeholder-red'
-                                    required
-                                />
-                            </div>
-                            <div className='input-group'>
-                                <label>Organismo</label>
-                                <input 
-                                    type='text'
-                                    value={selectOrg}
-                                    disabled
-                                />
-                            </div>
-                            <div className='input-group'>
-                                <label>Tipo de Entidad</label>
-                                <input 
-                                    type='text'
-                                    value={selectTipoEntidad}
-                                    disabled
-                                />
-                            </div>
-                            <div className='form-buttons'>
-                                <button
-                                    type='button'
-                                    className='cancel-btn'
-                                    onClick={toggleEntidadForm}
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type='submit'
-                                    className='save-btn'
-                                >
-                                    Guardar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-
-            {/*Formulario flotante para Empleador*/}
-            {showEmplForm && (
-            <div className="modal-overlay">
-                <div className="form-modal">
-                    <div className="modal-header">
-                        <h2>Nuevo Empleador</h2>
-                        <button
-                            className="close-btn"
-                            onClick={toggleEmpleadorForm}
-                        >
+        {/* Formulario flotante organismo */}
+        {showOrgForm && (
+            <div className='modal-overlay'>
+                <div className='form-modal'>
+                    <div className='modal-header'>
+                        <h3>Nuevo Organismo</h3>
+                        <button className='close-btn' onClick={toggleOrgForm}>
                             <IoClose />
                         </button>
                     </div>
-                    <form onSubmit={handleSaveEmpleador}>
-                        <div className="form-scroll-container">
-                            <div className="personal-container">
-                                <div className="input-box-Empl">
-                                    <div className="input-row">
-                                        <input 
-                                            type='text' 
-                                            placeholder='CI' 
-                                            value={newEmpleador.ci}
-                                            onChange={(e) => {
-                                                const value = e.target.value.replace(/\D/g, '').slice(0, 11);
-                                                setNewEmpleador({
-                                                    ...newEmpleador,
-                                                    ci: value
-                                                })
-                                            }}
-                                            required 
-                                            style={{color: 'black'}}
-                                            className='placeholder-red'
-                                            pattern="\d{11}"
-                                            title="El CI debe tener 11 digitos"
-                                        />
-                                        <input 
-                                            type="text" 
-                                            placeholder="Nombre" 
-                                            value={newEmpleador.nombre}
-                                            onChange={(e) => setNewEmpleador({
-                                                ...newEmpleador,
-                                                nombre: e.target.value
-                                            })}
-                                            maxLength='50'
-                                            style={{color: 'black'}}
-                                            className='placeholder-red'
-                                            required 
-                                        />
-                                    </div>
-                                    
-                                    <div className="input-row">
-                                        <div className="dropdown-Empl full-width">
-                                            <select 
-                                                value={newEmpleador.sexo} 
-                                                onChange={(e) => setNewEmpleador({...newEmpleador, sexo: e.target.value})} 
-                                                className="select"
-                                                >
-                                                <option value="">SEXO</option>
-                                                {sexoOptions.map((sexo) => (
-                                                    <option key={sexo.value} value={sexo.value}>
-                                                    {sexo.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                        <div className="dropdown-Empl full-width">
-                                            <select 
-                                                value={newEmpleador.nivelEscolar} 
-                                                onChange={(e) => setNewEmpleador({...newEmpleador, nivelEscolar: e.target.value})} 
-                                                className="select"
-                                                >
-                                                <option value="">NIVEL ESCOLAR</option>
-                                                {nivelEscolarOptions.map((nivel) => (
-                                                    <option key={nivel.value} value={nivel.value}>
-                                                    {nivel.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="input-row">
-                                        <input 
-                                            type="text" 
-                                            placeholder="Telefono" 
-                                            value={newEmpleador.telefono}
-                                            onChange={(e) => {
-                                                const value = e.target.value.replace(/\D/g, '');
-                                                setNewEmpleador({
-                                                    ...newEmpleador,
-                                                    telefono: value
-                                                })
-                                            }}
-                                            maxLength='8'
-                                        />
-                                        <input 
-                                            type="email" 
-                                            placeholder="Correo" 
-                                            value={newEmpleador.correo}
-                                            onChange={(e) => setNewEmpleador({
-                                                ...newEmpleador,
-                                                correo: e.target.value
-                                            })}
-                                            maxLength='20'
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="work-experience-container">
-                                <div className="input-row">
-                                    <div className="dropdown-Empl full-width">
-                                        <select 
-                                            value={newEmpleador.experienciaLaboral} 
-                                            onChange={(e) => setNewEmpleador({...newEmpleador, experienciaLaboral: e.target.value})} 
-                                            className="select"
-                                            >
-                                            <option value="">EXPERIENCIA LABORAL</option>
-                                            {expLaboralOptions.map((exp) => (
-                                                <option key={exp.value} value={exp.value}>
-                                                {exp.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <select 
-                                        value={newEmpleador.categoriaOcupacional} 
-                                        onChange={(e) => setNewEmpleador({...newEmpleador, categoriaOcupacional: e.target.value})} 
-                                        className="select"
-                                        >
-                                        <option value="">CATEGORIA OCUPACIONAL</option>
-                                        {catOcupOptions.map((cat) => (
-                                            <option key={cat.value} value={cat.value}>
-                                            {cat.label}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
-                            
-                            <div className="input-row">
-                                <div className="input-group full-width">
-                                    <label>Entidad Asociada</label>
-                                    <input 
-                                        type="text"
-                                        value={entidadesFiltradas.find(e => e.value === newEmpleador.entidades[0])?.label || ''}
-                                        disabled
-                                    />
-                                </div>
-                            </div>
-                
-                            <div className='form-buttons'>
-                                <button
-                                    type='button'
-                                    className='cancel-btn'
-                                    onClick={toggleEmpleadorForm}
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type='submit'
-                                    className='save-btn'
-                                >
-                                    Guardar
-                                </button>
-                            </div>
+                    <form onSubmit={handleSaveOrganismo}>
+                        <div className='input-group'>
+                            <input 
+                                type='text'
+                                value={newOrganismo.siglas}
+                                onChange={(e) => setNewOrganismo({
+                                    ...newOrganismo,
+                                    siglas: e.target.value.toUpperCase()
+                                })}
+                                placeholder="Siglas"
+                                maxLength='10'
+                                style={{color: 'black'}}
+                                className='placeholder-red'
+                                required
+                            />
+                        </div>
+                        <div className='input-group'>
+                            <input 
+                                type='text'
+                                value={newOrganismo.nombre}
+                                onChange={(e) => setNewOrganismo({
+                                    ...newOrganismo,
+                                    nombre: e.target.value
+                                })}
+                                placeholder="Nombre"
+                                maxLength='30'
+                                style={{color: 'black'}}
+                                className='placeholder-red'
+                                required
+                            />
+                        </div>
+                        <div className='form-buttons'>
+                            <button type='button' className='cancel-btn' onClick={toggleOrgForm}>
+                                Cancelar
+                            </button>
+                            <button type='submit' className='save-btn'>
+                                Guardar
+                            </button>
                         </div>
                     </form>
                 </div>
             </div>
-            )}
+        )}
 
-            {/*Formulario flotante de editar ubicacion laboral*/}
-            {editingUL && (
-                <div className="modal-overlay">
-                    <div className="edit-modal">
-                        <div className="modal-header">
-                            <h2>Editar Ubicación Laboral</h2>
-                            <button
-                                className="close-btn"
-                                onClick={() => setEditingUL(null)}
-                            >
-                                <IoClose />
+        {/* Formulario flotante para Entidad */}
+        {showEntidadForm && (
+            <div className='modal-overlay'>
+                <div className='form-modal'>
+                    <div className='modal-header'>
+                        <h2>Nueva Entidad</h2>
+                        <button className='close-btn' onClick={toggleEntidadForm}>
+                            <IoClose />
+                        </button>
+                    </div>
+                    <form onSubmit={handleSaveEntidad}>
+                        <div className='input-group'>
+                            <input 
+                                type='text'
+                                placeholder='Siglas'
+                                value={newEntidad.siglas}
+                                onChange={(e) => setNewEntidad({
+                                    ...newEntidad,
+                                    siglas: e.target.value.toUpperCase()
+                                })}
+                                maxLength='10'
+                                style={{color: 'black'}}
+                                className='placeholder-red'
+                                required
+                            />
+                        </div>
+                        <div className='input-group'>
+                            <input 
+                                type='text'
+                                placeholder='Nombre'
+                                value={newEntidad.nombre}
+                                onChange={(e) => setNewEntidad({
+                                    ...newEntidad,
+                                    nombre: e.target.value
+                                })}
+                                maxLength='30'
+                                style={{color: 'black'}}
+                                className='placeholder-red'
+                                required
+                            />
+                        </div>
+                        <div className='input-group'>
+                            <label>Organismo</label>
+                            <input type='text' value={selectOrg} disabled />
+                        </div>
+                        <div className='input-group'>
+                            <label>Tipo de Entidad</label>
+                            <input type='text' value={selectTipoEntidad} disabled />
+                        </div>
+                        <div className='form-buttons'>
+                            <button type='button' className='cancel-btn' onClick={toggleEntidadForm}>
+                                Cancelar
+                            </button>
+                            <button type='submit' className='save-btn'>
+                                Guardar
                             </button>
                         </div>
-
-                        <form onSubmit={handleUpdate}>
-                            <div className="combo-row">
-                                <div className="dropdown-new combo-item">
-                                    <select
-                                        value={editOrg}
-                                        onChange={(e) => setEditOrg(e.target.value)}
-                                        className="select"
-                                    >
-                                        <option value=''>ORGANISMO</option>
-                                        {organismo.map((org) => (
-                                            <option key={org.siglas} value={org.siglas}>
-                                                {org.nombre}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="dropdown combo-item">
-                                    <select
-                                        value={editTipoEntidad}
-                                        onChange={(e) => setEditTipoEntidad(e.target.value)}
-                                        className="select"
-                                    >
-                                        <option value=''>TIPO ENTIDAD</option>
-                                        {tipoEntidadOptions.map((te) => (
-                                            <option key={te.value} value={te.value}>
-                                                {te.label}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div className="combo-row">
-                                <div className="dropdown-new combo-item">
-                                    <select
-                                        value={editEntidad}
-                                        onChange={(e) => setEditEntidad(e.target.value)}
-                                        className="entidad-select"
-                                    >
-                                        <option value=''>ENTIDAD</option>
-                                        {editEntidadesFiltradas.map((ent) => (
-                                            <option key={ent.value} value={ent.value}>
-                                                {ent.label}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="dropdown-new combo-item">
-                                    <Select
-                                        isMulti
-                                        value={editEmpleadoresSeleccionados.map(ci => ({
-                                            value: ci,
-                                            label: editEmpleadoresFiltrados.find(e => e.value === ci)?.label || ci
-                                        }))}
-                                        options={editEmpleadoresFiltrados}
-                                        onChange={(selected) => setEditEmpleadoresSeleccionados(selected.map(opt => opt.value))}
-                                        placeholder='EMPLEADORES'
-                                        className="empleador-select"
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="combo-row">
-                                <div className="dropdown combo-item">
-                                    <select
-                                        value={editStartYear}
-                                        onChange={(e) => setEditStartYear(e.target.value)}
-                                        className="year-select"
-                                    >
-                                        <option value=''>AÑO DE INICIO</option>
-                                        {startYears.map(year => (
-                                            <option key={year} value={year}>
-                                                {year}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="dropdown combo-item">
-                                    <select
-                                        value={editEndYear}
-                                        onChange={(e) => setEditEndYear(e.target.value)}
-                                        className="select"
-                                        disabled={!editStartYear}
-                                    >
-                                        <option value=''>AÑO DE FIN</option>
-                                        {editStartYear && Array.from(
-                                            {length: currentYear - editStartYear + 1},
-                                            (_, index) => editStartYear + index
-                                        ).map(year => (
-                                            <option key={year} value={year}>
-                                                {year}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div className='modal-buttons'>
-                                <button
-                                    type='button'
-                                    className='cancel-btn'
-                                    onClick={() => setEditingUL(null)}
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type='submit'
-                                    className='save-btn'
-                                >
-                                    Guardar
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                    </form>
                 </div>
-            )}
+            </div>
+        )}
+
+        {/* Formulario flotante de editar ubicación laboral */}
+        {editingUL && (
+            <div className="modal-overlay">
+                <div className="edit-modal">
+                    <div className="modal-header">
+                        <h2>Editar Ubicación Laboral</h2>
+                        <button className="close-btn" onClick={() => setEditingUL(null)}>
+                            <IoClose />
+                        </button>
+                    </div>
+
+                    <form onSubmit={handleUpdate}>
+                        <div className="combo-row">
+                            <div className="dropdown-new combo-item">
+                                <select
+                                    value={editOrg}
+                                    onChange={(e) => setEditOrg(e.target.value)}
+                                    className="select"
+                                >
+                                    <option value=''>ORGANISMO</option>
+                                    {organismos.map((org) => (
+                                        <option key={org.siglas} value={org.siglas}>
+                                            {org.nombre}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="dropdown combo-item">
+                                <select
+                                    value={editTipoEntidad}
+                                    onChange={(e) => setEditTipoEntidad(e.target.value)}
+                                    className="select"
+                                >
+                                    <option value=''>TIPO ENTIDAD</option>
+                                    {tipoEntidadOptions.map((te) => (
+                                        <option key={te.value} value={te.value}>
+                                            {te.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="combo-row">
+                            <div className="dropdown-new combo-item">
+                                <select
+                                    value={editEntidad}
+                                    onChange={(e) => setEditEntidad(e.target.value)}
+                                    className="entidad-select"
+                                >
+                                    <option value=''>ENTIDAD</option>
+                                    {editEntidadesFiltradas.map((ent) => (
+                                        <option key={ent.value} value={ent.value}>
+                                            {ent.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="dropdown combo-item">
+                                <select
+                                    multiple
+                                    value={editEmpleadoresSeleccionados}
+                                    onChange={(e) => {
+                                        const selected = Array.from(e.target.selectedOptions, option => option.value);
+                                        setEditEmpleadoresSeleccionados(selected);
+                                    }}
+                                    className="select empleador-select"
+                                    size={3}
+                                    style={{ 
+                                        height: 'auto', 
+                                        minHeight: '36px',
+                                        padding: '0.5rem 2.5rem 0.5rem 0.8rem'
+                                    }}
+                                >
+                                    <option value="" disabled>EMPLEADORES</option>
+                                    {editEmpleadoresFiltrados.map((emp) => (
+                                        <option key={emp.value} value={emp.value}>
+                                            {emp.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="combo-row">
+                            <div className="dropdown combo-item">
+                                <select
+                                    value={editStartYear}
+                                    onChange={(e) => setEditStartYear(e.target.value)}
+                                    className="year-select"
+                                >
+                                    <option value=''>AÑO DE INICIO</option>
+                                    {startYears.map(year => (
+                                        <option key={year} value={year}>
+                                            {year}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="dropdown combo-item">
+                                <select
+                                    value={editEndYear}
+                                    onChange={(e) => setEditEndYear(e.target.value)}
+                                    className="select"
+                                    disabled={!editStartYear}
+                                >
+                                    <option value=''>AÑO DE FIN</option>
+                                    {editStartYear && Array.from(
+                                        {length: currentYear - editStartYear + 1},
+                                        (_, index) => editStartYear + index
+                                    ).map(year => (
+                                        <option key={year} value={year}>
+                                            {year}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className='modal-buttons'>
+                            <button type='button' className='cancel-btn' onClick={() => setEditingUL(null)}>
+                                Cancelar
+                            </button>
+                            <button type='submit' className='save-btn'>
+                                Guardar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        )}
+
+        {/* Notificación flotante */}
+        {showNotification && (
+            <div className={`notification ${notificationType}`}>
+                <div className="notification-content">
+                    <span className="notification-message">{notificationMessage}</span>
+                    <button 
+                        className="notification-close"
+                        onClick={() => setShowNotification(false)}
+                    >
+                        ×
+                    </button>
+                </div>
+            </div>
+        )}
         </div>
     )
 }

@@ -9,7 +9,6 @@ import Facultades from '../../Pages/Facultades/Facindex';
 import Carreras from '../../Pages/Carreras/Carindex';
 import TC from '../../Pages/TipoCurso/TCindex';
 import EgAddM from '../../Pages/Egresados/egAddM';
-import EgAddI from '../../Pages/Egresados/egAddI';
 import EgME from '../../Pages/Egresados/egME';
 import UlAdd from '../../Pages/UbicacionLaboral/ulAdd';
 import REntCantEg from '../../Pages/Reportes/rEntCantEg';
@@ -72,7 +71,6 @@ function AppRoutes() {
         <Route path='/tipoCurso' element={<TC />} />
         <Route path="/egresados" element={<EgresadosLayout />}>
           <Route path="addM" element={<EgAddM />} />
-          <Route path="addI" element={<EgAddI />} />
           <Route path="me" element={<EgME />} />
         </Route>
         <Route path="/ubicacionLaboral" element={<ULLayout />}>

@@ -18,12 +18,12 @@
 .AR-title {
   margin-bottom: 2rem;
   text-align: center;
-  color: #333;
+  color: #575757;
   font-size: 2rem;
 }
 
 .placeholder-red::placeholder {
-  color: red;
+  color: EF1A29;
 }
 
 .search-container-AR {
@@ -50,7 +50,7 @@
 .input-box-AR input:focus {
   outline: 2px solid transparent !important;
   outline-offset: 2px !important;
-  border-color: #139A43;
+  border-color: #009440;
   box-shadow: 0 0 0 3px rgba(19, 154, 67, 0.25);
 }
 
@@ -69,7 +69,7 @@
   font-size: 16px;
   border: 2px solid #e0e0e0;
   border-radius: 8px;
-  color: #333333;
+  color: #575757;
   cursor: pointer;
   transition: all 0.3s ease;
   appearance: none;
@@ -80,13 +80,15 @@
 }
 
 .select:hover {
-  border-color: #139A43;
+  border-color: #009440;
+  color: #009440;
+  cursor: pointer;
 }
 
 .select:focus {
   outline: none;
-  border-color: #139A43;
-  box-shadow: 0 0 0 3px rgba(19, 154, 67, 0.25);
+  border-color: #009440;
+  box-shadow: 0 0 0 3px rgba(0, 148, 64, 0.25);
 }
 
 .button {
@@ -94,7 +96,7 @@
   max-width: 500px;
   padding: 12px 20px;
   margin-top: 2rem;
-  background-color: #2EC4B6;
+  background-color: #009440;
   color: white;
   border: none;
   border-radius: 8px;
@@ -103,26 +105,7 @@
 }
 
 .button:hover {
-  background-color: #139A43;
-}
-
-.message {
-  padding: 10px;
-  margin-bottom: 1rem;
-  border-radius: 5px;
-  text-align: center;
-}
-
-.message.success {
-  background-color: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
-}
-
-.message.error {
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
+  background-color: #009440;
 }
 
 @media (max-width: 768px) {

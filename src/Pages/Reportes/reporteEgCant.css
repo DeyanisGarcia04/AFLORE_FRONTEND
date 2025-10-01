@@ -6,12 +6,12 @@
 }
 
 .reporte-header h1 {
-    color: #2c3e50;
+    color: #000;
     margin-bottom: 10px;
 }
 
 .reporte-header p {
-    color: #7f8c8d;
+    color: #575757;
     font-size: 1.1rem;
 }
 
@@ -38,7 +38,7 @@
 .filtro-group label {
     margin-bottom: 8px;
     font-weight: 600;
-    color: #34495e;
+    color: #575757;
 }
 
 .filtro-group select {
@@ -52,7 +52,7 @@
 
 .filtro-group select:focus {
     outline: none;
-    border-color: #2EC4B6;
+    border-color: #009440;
     box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
 }
 
@@ -76,31 +76,31 @@
 }
 
 .btn-buscar {
-    background-color: #2EC4B6;
+    background-color: #009440;
     color: white;
 }
 
 .btn-buscar:hover {
-    background-color: #2EC4B6;
+    background-color: #009440;
 }
 
 .btn-reset {
-    background-color: #95a5a6;
+    background-color: #575757;
     color: white;
 }
 
 .btn-reset:hover {
-    background-color: #7f8c8d;
+    background-color: #575757;
 }
 
 .btn-export {
-    background-color: #27ae60;
+    background-color: #009440;
     color: white;
     padding: 8px 15px;
 }
 
 .btn-export:hover {
-    background-color: #219653;
+    background-color: #009440;
 }
 
 .btn-buscar:disabled, .btn-reset:disabled, .btn-export:disabled {
@@ -124,7 +124,7 @@
 .error-message {
     padding: 12px;
     background-color: #f8d7da;
-    color: #721c24;
+    color: #EF1A29;
     border-radius: 4px;
     margin-top: 10px;
     border: 1px solid #f5c6cb;
@@ -147,7 +147,7 @@
 }
 
 .resultados-header h2 {
-    color: #2c3e50;
+    color: #575757;
     font-size: 1.3rem;
     margin: 0;
 }
@@ -157,7 +157,7 @@
     padding: 40px 20px;
     background-color: #f8f9fa;
     border-radius: 4px;
-    color: #7f8c8d;
+    color: #575757;
     font-size: 1.1rem;
     margin-top: 20px;
 }

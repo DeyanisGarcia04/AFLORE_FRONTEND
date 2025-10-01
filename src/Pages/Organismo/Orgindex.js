@@ -5,14 +5,31 @@ import '../GlobalStyles/table.css';
 import '../GlobalStyles/Forms.css';
 import { CiEdit } from 'react-icons/ci';
 import { AiOutlineClose, AiOutlineDelete } from 'react-icons/ai';
+import '../GlobalStyles/NotifStyle.css';
 
 function Organismo() {
     const [siglas, setSiglas] = useState('');
     const [nombre, setNombre] = useState('');
     const [organismoList, setOrganismoList] = useState([]);
-    const [error, setError] = useState(null);
     const [editingOrganismo, setEditingOrganismo] = useState(null);
     
+    // Estados para notificaciones
+    const [showNotification, setShowNotification] = useState(false);
+    const [notificationMessage, setNotificationMessage] = useState('');
+    const [notificationType, setNotificationType] = useState(''); // 'success' o 'error'
+
+    // Función para mostrar notificaciones
+    const showNotificationMessage = (message, type) => {
+        setNotificationMessage(message);
+        setNotificationType(type);
+        setShowNotification(true);
+        
+        // Ocultar automáticamente después de 5 segundos
+        setTimeout(() => {
+            setShowNotification(false);
+        }, 5000);
+    };
+
     // Cargar lista de organismos al montar el componente
     useEffect(() => {
         const cargarOrganismos = async () => {
@@ -20,8 +37,7 @@ function Organismo() {
                 const data = await OrganismoAPI.getOrganismos();
                 setOrganismoList(data);
             } catch (error) {
-                setError(error.message);
-                alert('Error cargando organismos: ' + error.message);
+                showNotificationMessage('Error cargando organismos: ' + error.message, 'error');
             }
         };
         cargarOrganismos();
@@ -32,7 +48,7 @@ function Organismo() {
         e.preventDefault();
         
         if(!siglas || !nombre) {
-            alert('Campos obligatorios');
+            showNotificationMessage('Todos los campos son obligatorios', 'error');
             return;
         }
 
@@ -43,7 +59,7 @@ function Organismo() {
 
         try {
             await OrganismoAPI.saveOrganismo(newOrganismo);
-            alert('Organismo guardado correctamente');
+            showNotificationMessage('Organismo guardado correctamente', 'success');
 
             // Recargar lista actualizada
             const updatedList = await OrganismoAPI.getOrganismos();
@@ -53,7 +69,7 @@ function Organismo() {
             setSiglas('');
             setNombre('');
         } catch (error) {
-            alert(`Error al guardar: ${error.message}`);
+            showNotificationMessage('Error al guardar: ' + error.message, 'error');
         }
     };
 
@@ -70,7 +86,7 @@ function Organismo() {
         e.preventDefault();
         
         if (!editingOrganismo?.siglas?.trim() || !editingOrganismo?.nombre?.trim()) {
-            alert('Por favor complete todos los campos');
+            showNotificationMessage('Por favor complete todos los campos', 'error');
             return;
         }
 
@@ -91,7 +107,7 @@ function Organismo() {
             );
 
             setEditingOrganismo(null);
-            alert('Organismo actualizado exitosamente');
+            showNotificationMessage('Organismo actualizado exitosamente', 'success');
             
         } catch (error) {
             let errorMessage = 'Error al actualizar el organismo';
@@ -103,26 +119,25 @@ function Organismo() {
                 errorMessage += `: ${error.message}`;
             }
             
-            alert(errorMessage);
+            showNotificationMessage(errorMessage, 'error');
             setEditingOrganismo(null);
         }
     };
 
     //Maneja el eliminar
     const handleDelete = async (siglas) => {
-        if (window.confirm('Estas seguro de eliminar este organismo?')){
+        if (window.confirm('¿Estás seguro de eliminar este organismo?')){
             try {
                 await OrganismoAPI.deleteOrganismo(siglas);
                 setOrganismoList(organismoList.filter(org => org.siglas !== siglas));
-                alert('Organismo eliminado correctamente');
+                showNotificationMessage('Organismo eliminado correctamente', 'success');
             }catch (error) {
                 console.error("Error eliminando organismo ", error);
-                alert('Error al eliminar organismo ' + error.message);
+                showNotificationMessage('Error al eliminar organismo: ' + error.message, 'error');
             }
         }
     };
 
-    //Estructura de la pagina
     return(
         <div className="container">
             <h1>Organismos</h1>
@@ -257,6 +272,21 @@ function Organismo() {
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Notificación flotante */}
+            {showNotification && (
+                <div className={`notification ${notificationType}`}>
+                    <div className="notification-content">
+                        <span className="notification-message">{notificationMessage}</span>
+                        <button 
+                            className="notification-close"
+                            onClick={() => setShowNotification(false)}
+                        >
+                            ×
+                        </button>
                     </div>
                 </div>
             )}

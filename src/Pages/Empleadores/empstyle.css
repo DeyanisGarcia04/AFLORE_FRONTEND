@@ -43,7 +43,7 @@
 }
 
 .input-box-Empl input:focus {
-  border-color: #2EC4B6;
+  border-color: #009440;
   outline: none;
 }
 
@@ -56,8 +56,7 @@
 }
 
 .button {
-  padding: 14px 45px;
-  background-color: #2EC4B6;
+  background-color: #009440;
   color: white;
   border: none;
   border-radius: 8px;
@@ -70,7 +69,7 @@
 }
 
 .button:hover {
-  background-color: #24a792;
+  background-color: #009440;
   transform: translateY(-2px);
   box-shadow: 0 4px 6px rgba(0,0,0,0.15);
 }
@@ -86,12 +85,12 @@
 }
 
 .form-scroll-container::-webkit-scrollbar-thumb {
-  background: #2EC4B6;
+  background: #009440;
   border-radius: 4px;
 }
 
 .form-scroll-container::-webkit-scrollbar-thumb:hover {
-  background: #24a792;
+  background: #009440;
 }
 
 .form-scroll-container {
@@ -136,7 +135,7 @@
 .input-group label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #444;
+  color: #575757;
 }
 
 .input-group input {
@@ -164,11 +163,11 @@
 }
 
 .select__multi-value__label {
-  color: #1890ff;
+  color: #38A836;
 }
 
 .select__multi-value__remove:hover {
-  background-color: #1890ff;
+  background-color: #38A836;
   color: white;
 }
 

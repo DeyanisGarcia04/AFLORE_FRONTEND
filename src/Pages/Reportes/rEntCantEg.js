@@ -53,8 +53,8 @@ function REntCantEg() {
             {
                 label: 'Cantidad de Egresados',
                 data: top10.map(entidad => entidad.cantidadEgresados),
-                backgroundColor: '#2EC4B6',
-                borderColor: '# 139A43',
+                backgroundColor: '#009440',
+                borderColor: '#009440',
                 borderWidth: 1,
             }
         ]
@@ -111,7 +111,7 @@ function REntCantEg() {
         const imgData = canvas.toDataURL('image/png');
 
         doc.setFontSize(16);
-        doc.setTextColor(19, 154, 67);
+        doc.setTextColor(0, 148, 74);
         doc.text('Top 10 Entidad con mayor cantidad de egresados', 14, 15);
 
         const imgWidth = doc.internal.pageSize.getWidth() - 30;
@@ -131,12 +131,12 @@ function REntCantEg() {
             theme: 'grid',
             styles: {
                 fontSize: 10,
-                lineColor: [46, 196, 182], 
+                lineColor: [0, 148, 74], 
                 lineWidth: 0.2,
                 textColor: [0, 0, 0] 
             },
             headStyles: {
-                fillColor: [19, 154, 67], 
+                fillColor: [56, 168, 54], 
                 textColor: 255, 
                 fontStyle: 'bold'
             },
@@ -144,15 +144,15 @@ function REntCantEg() {
                 fillColor: 255 
             },
             alternateRowStyles: {
-                fillColor: [203, 243, 240] 
+                fillColor: [0, 148, 74] 
             }
         });
 
         const fecha = new Date().toLocaleDateString();
         doc.setFontSize(10);
-        doc.setTextColor(19, 154, 67); // #139A43
+        doc.setTextColor(56, 168, 54);
         doc.text(`Generado el: ${fecha}`, 14, doc.internal.pageSize.height - 10);
-        doc.setTextColor(46, 196, 182); // #2EC4B6
+        doc.setTextColor(0, 148, 74);
         doc.text(
             `Total de entidades: ${top10.length}`,
             180,
@@ -171,7 +171,7 @@ function REntCantEg() {
         const doc = new jsPDF();
 
         // Título en color principal
-        doc.setTextColor(19, 154, 67); // #139A43
+        doc.setTextColor(56, 168, 54);
         doc.setFontSize(16);
         doc.text('Todas las entidades con cantidad de egresados', 14, 15);
 
@@ -188,12 +188,12 @@ function REntCantEg() {
             theme: 'grid',
             styles: {
                 fontSize: 9,
-                lineColor: [46, 196, 182], // #2EC4B6 (bordes)
+                lineColor: [0, 148, 74], 
                 lineWidth: 0.2,
                 textColor: [0, 0, 0] // Texto negro
             },
             headStyles: {
-                fillColor: [19, 154, 67], // #139A43
+                fillColor: [56, 168, 54], 
                 textColor: 255, // blanco
                 fontStyle: 'bold'
             },
@@ -207,9 +207,9 @@ function REntCantEg() {
 
         const fecha = new Date().toLocaleDateString();
         doc.setFontSize(10);
-        doc.setTextColor(19, 154, 67); // #139A43
+        doc.setTextColor(56, 168, 54); 
         doc.text(`Generado el: ${fecha}`, 14, doc.internal.pageSize.height - 10);
-        doc.setTextColor(46, 196, 182); // #2EC4B6
+        doc.setTextColor(0, 148, 74); 
         doc.text(
             `Total de entidades: ${allEntidades.length}`,
             180,

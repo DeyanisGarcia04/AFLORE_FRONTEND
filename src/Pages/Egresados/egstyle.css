@@ -72,73 +72,14 @@ input[type='number'] {
   border-radius: 8px;
   font-size: 16px;
   transition: all 0.3s ease;
-  background: #fff;
-  color: #4a5568;
+  background: hsl(0, 0%, 100%);
+  color: #575757;
 }
 
 input:focus {
-  border-color: #2EC4B6;
+  border-color: #009440;
   box-shadow: 0 0 0 3px rgba(46, 196, 182, 0.2);
   outline: none;
-}
-
-/* Estilos para el checkbox */
-.checkbox-container {
-  display: flex;
-  align-items: center;
-  padding: 0 15px;
-  border: 2px solid #cbd5e0;
-  border-radius: 8px;
-  background-color: #fff;
-  height: 46px;
-  transition: all 0.3s ease;
-}
-
-.checkbox-container:hover {
-  border-color: #2EC4B6;
-}
-
-.checkbox-container input[type="checkbox"] {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.checkbox-custom {
-  position: relative;
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  border: 2px solid #cbd5e0;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-right: 10px;
-}
-
-.checkbox-container input[type="checkbox"]:checked + .checkbox-custom {
-  background-color: #24a792;
-  border-color: #24a792;
-}
-
-.checkbox-container input[type="checkbox"]:checked + .checkbox-custom::after {
-  content: '';
-  position: absolute;
-  left: 6px;
-  top: 2px;
-  width: 5px;
-  height: 10px;
-  border: solid white;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-.checkbox-container label {
-  font-size: 16px;
-  color: #4a5568;
-  cursor: pointer;
-  flex: 1;
 }
 
 /* Botón principal */
@@ -151,8 +92,7 @@ input:focus {
 }
 
 .button {
-  padding: 14px 45px;
-  background-color: #2EC4B6;
+  background-color: #009440;
   color: white;
   border: none;
   border-radius: 8px;
@@ -165,7 +105,7 @@ input:focus {
 }
 
 .button:hover {
-  background-color: #24a792;
+  background-color: #009440;
   transform: translateY(-2px);
   box-shadow: 0 4px 6px rgba(0,0,0,0.15);
 }
@@ -174,13 +114,13 @@ input:focus {
   text-align: center;
   padding: 2rem;
   font-size: 1.2rem;
-  color: #555;
+  color: #575757;
 }
 
 .error-message {
   text-align: center;
   padding: 2rem;
-  color: #ff0000;
+  color: #EF1A29;
   font-weight: bold;
 }
 
@@ -194,7 +134,7 @@ input:focus {
 .eg-add-title {
   font-size: 1.5rem;
   margin-bottom: 20px;
-  color: #333;
+  color: #575757;
 }
 
 .eg-add-input-group {
@@ -212,12 +152,12 @@ input:focus {
 
 .eg-add-input:focus {
   outline: none;
-  border-color: #24a792;
+  border-color: #009440;
   box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
 }
 
 .eg-add-button {
-  background-color: #2EC4B6;
+  background-color: #009440;
   color: white;
   border: none;
   border-radius: 4px;
@@ -233,11 +173,11 @@ input:focus {
 }
 
 .eg-add-button:hover {
-  background-color: #2EC4B6;
+  background-color: #009440;
 }
 
 .eg-add-button:disabled {
-  background-color: #2EC4B6;
+  background-color: #009440;
   cursor: not-allowed;
 }
 
@@ -274,7 +214,7 @@ input:focus {
 
 .eg-add-error {
   background-color: #fce4e2;
-  color: #d93025;
+  color: #EF1A29;
   padding: 12px;
   border-radius: 4px;
   display: flex;

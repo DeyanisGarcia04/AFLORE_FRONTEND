@@ -53,7 +53,6 @@ function SideMenu({ isVisitor, isAdmin, isSecretaria, onLogout }) {
       icon: <PiUserListFill />,
       subItems: [
         { title: "Adicionar Manualmente", path: "/egresados/addM" },
-        { title: 'Importar', path: '/egresados/addI' },
         { title: "Modificar/Eliminar", path: "/egresados/me" }
       ]
     },
@@ -95,7 +94,6 @@ function SideMenu({ isVisitor, isAdmin, isSecretaria, onLogout }) {
       icon: <PiUserListFill />,
       subItems: [
         { title: "Adicionar Manualmente", path: "/egresados/addM" },
-        { title: 'Importar', path: '/egresados/addI' },
         { title: "Modificar/Eliminar", path: "/egresados/me" }
       ]
     },

@@ -1,25 +1,91 @@
-.entidad-select__control--is-disabled .entidad-select__placeholder {
-  color: red !important;
+/* ComboRed.css - Estilos actualizados para campos obligatorios */
+
+/* Estilos para selects nativos - Campos obligatorios */
+.select.placeholder-red {
+    color: red !important;
 }
 
-.entidad-select__placeholder {
-  color: red;
+.select.placeholder-red option:first-child {
+    color: red !important;
 }
 
+.select.placeholder-red option:not(:first-child) {
+    color: black !important;
+}
+
+/* Estilos para inputs con placeholder rojo */
+input.placeholder-red::placeholder {
+    color: red !important;
+}
+
+input.placeholder-red {
+    color: black;
+}
+
+/* Estilos específicos para cuando el select tiene valor */
+.select:not(.placeholder-red) {
+    color: black !important;
+}
+
+.select:not(.placeholder-red) option {
+    color: black !important;
+}
+
+/* Estilos para selects deshabilitados */
+.select:disabled {
+    color: #6c757d !important;
+    background-color: #e9ecef;
+}
+
+.select:disabled.placeholder-red {
+    color: #6c757d !important;
+}
+
+/* Reglas más específicas para asegurar que funcionen */
+select.select.placeholder-red {
+    color: red !important;
+}
+
+select.select.placeholder-red option[value=""] {
+    color: red !important;
+}
+
+select.select.placeholder-red option:not([value=""]) {
+    color: black !important;
+}
+
+/* Placeholders para inputs en diferentes navegadores */
+input.placeholder-red::-webkit-input-placeholder {
+    color: red !important;
+}
+
+input.placeholder-red:-moz-placeholder {
+    color: red !important;
+}
+
+input.placeholder-red::-moz-placeholder {
+    color: red !important;
+}
+
+input.placeholder-red:-ms-input-placeholder {
+    color: red !important;
+}
+
+/* Estilos existentes que puedes mantener */
 .empleador-select option {
-  color: black !important; 
+    color: black !important; 
 }
 
 .empleador-select option.placeholder-option {
-  color: red !important; 
+    color: red !important; 
 }
 
 .year-select option {
-  color: black !important;
+    color: black !important;
 }
 
 .year-select option.placeholder-option {
-  color: red !important; 
+    color: red !important; 
 }
 
 .facultad-select option {

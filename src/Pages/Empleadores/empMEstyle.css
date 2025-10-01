@@ -25,11 +25,11 @@
 }
 
 .select__multi-value__label {
-  color: #1890ff;
+  color: #38A836;
 }
 
 .select__multi-value__remove:hover {
-  background-color: #1890ff;
+  background-color: #38A836;
   color: white;
 }
 
@@ -44,7 +44,7 @@ input, select {
 }
 
     input:focus, select:focus {
-    border-color: #2EC4B6;
+    border-color: #009440;
     outline: none;
     box-shadow: 0 0 0 3px rgba(46, 196, 182, 0.2);
 }
@@ -81,7 +81,7 @@ input, select {
 }
 
 .new-button-edit:hover { 
-  background: #2EC4B6;
+  background: #009440;
   color: white;
   transform: translateY(-50%) scale(1.05); 
 }
@@ -92,7 +92,7 @@ input, select {
 
 .new-button-edit:disabled {
   background: #e0e0e0;
-  color: #a0a0a0;
+  color: #575757;
   cursor: not-allowed;
 }
 
